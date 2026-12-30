@@ -34,7 +34,7 @@ export async function anfrage(m, db, ping) {
       // Anmeldungen, Fotos, Vorschläge und die Leitung bleiben auf dem neuesten Stand
       o.P.forEach(p => { const q = S.P.find(x => x.id === p.id); if (q) { p.tok = q.tok; p.ph = q.ph; p.phn = q.phn; p.ohne = q.ohne; p.en = q.en; } }); o.P = o.P.filter(p => S.P.some(q => q.id === p.id)); S.P.forEach(q => { if (!o.P.some(p => p.id === q.id)) o.P.push({ ...q, k: 0 }); });
       const da = new Set(o.P.map(p => p.id)); for (const k in o.st) if (!da.has(k) || !da.has(o.st[k])) delete o.st[k]; if (!da.has(o.ri)) o.ri = o.P[0]?.id || null;
-      o.host = S.host; o.claims = S.claims; o.eig = S.eig; o.cfg = S.cfg; o.used = [...new Set([...o.used, ...S.used])]; if (o.tm) o.tm = Date.now() + o.cfg.zeit * 1000; return { state: o, prev };
+      o.host = S.host; o.hostNeu = S.hostNeu; o.claims = S.claims; o.eig = S.eig; o.cfg = S.cfg; o.used = [...new Set([...o.used, ...S.used])]; if (o.tm) o.tm = Date.now() + o.cfg.zeit * 1000; return { state: o, prev };
     }), tok);
     return show(await change(S => { own(S); hostAct(S, m, Date.now()); }, MERK.includes(m.do)), tok);
   }

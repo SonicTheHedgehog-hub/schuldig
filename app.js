@@ -55,12 +55,13 @@ function photo(p, cls = 'ph') {
 }
 const qr = () => { const q = window.qrcode(0, 'M'); q.addData(base + '?c=' + code); q.make(); return `<div class="qr">${q.createSvgTag({ scalable: true, margin: 0 })}</div>`; };
 const last = {};
-function put(id, html) { const e = document.getElementById(id); if (!e || last[id] === html) return false; const f = document.activeElement, fi = f?.id, s = f?.selectionStart, val = f?.value; last[id] = html; e.innerHTML = html; if (fi && fi !== id) { const n = document.getElementById(fi); if (n && e.contains(n)) { if (n.type === 'text' || n.tagName === 'TEXTAREA') n.value = val; n.focus(); try { n.setSelectionRange(s, s); } catch { } } } return true; }
+function put(id, html) { const e = document.getElementById(id); if (!e || last[id] === html) return false; const f = document.activeElement, fi = f?.id, s = f?.selectionStart, val = f?.value; last[id] = html; const T0 = [...e.querySelectorAll('input[type=text],textarea')].map(x => [x.id, x.value]); e.innerHTML = html; T0.forEach(([i, v]) => { const n = document.getElementById(i); if (n && v) n.value = v; }); if (fi && fi !== id) { const n = document.getElementById(fi); if (n && e.contains(n)) { if (n.type === 'text' || n.tagName === 'TEXTAREA') n.value = val; n.focus(); try { n.setSelectionRange(s, s); } catch { } } } return true; }
 function shell(k, html) { if (app.dataset.k === k) return; app.dataset.k = k; for (const i in last) if (i !== 'dlgin') delete last[i]; app.innerHTML = html; scrollTo(0, 0); }
 let wecker;
 const aufgedeckt = () => V.ph === 'auf' && now() >= V.res.ende;
 function render(o) {
   if (gone || !V) return;
+  if (o && o.who === 'host' && V.who !== 'host' && role !== 'board') toast('Jemand anderes leitet jetzt das Spiel.');
   if (o && o.q && V.q && o.ph === 'vote' && V.ph === 'vote' && o.q.id !== V.q.id && o.rd === V.rd) toast('Neue Frage. Die alte wurde übersprungen.');
   // Während der Auszählung gilt der alte Punktestand, sonst wäre das Urteil verraten
   if (V.ph === 'auf' && !aufgedeckt()) V.P?.forEach(p => { p.kw ??= p.k; p.k = ui.ks?.[p.id] ?? ''; }); else if (V.P) { V.P.forEach(p => { if (p.kw != null) p.k = p.kw; }); ui.ks = Object.fromEntries(V.P.map(p => [p.id, p.k])); }
@@ -118,8 +119,10 @@ function spieler() {
   shell('sp' + (V.ph === 'lobby' ? 'l' : ''), `<main class="${H() ? 'leitet' : ''}"><div id="oben"></div><div id="mitte" class="stapel"></div></main><div id="leiste"></div>`);
   put('oben', `<header class="kopfzeile"><b class="logo">Schuldig!</b>${V.ph !== 'lobby' && V.ph !== 'credits' ? `<span>Fall ${V.rd}</span>` : ''}<span class="uhr"></span>${V.me ? `<span class="ich">${photo(P(V.me.id))}${V.cfg.mode !== 'spass' && V.ph !== 'lobby' && P(V.me.id).k !== '' ? `<b>${P(V.me.id).k}</b>` : ''}</span>` : ''}</header>`);
   const k = V.rd + V.ph + (V.q?.id || ''); if (ui.k !== k) { ui.k = k; ui.aendern = false; ui.sure = null; scrollTo(0, 0); }
-  put('mitte', { lobby, wahl, vote, auf, credits: finale }[V.ph]()); put('leiste', H() ? leiste() : '');
+  put('mitte', { lobby, wahl, vote, auf, credits: finale }[V.ph]() + uebernahme()); put('leiste', H() ? leiste() : '');
 }
+// Jeder kann die Leitung übernehmen, falls das leitende Gerät weg ist. Zweimal tippen, damit es nicht aus Versehen passiert
+const uebernahme = () => H() || !V.me ? '' : V.ph === 'credits' ? `<div class="pan"><h3>Noch eine Runde?</h3><p class="soft">${V.host ? nm(V.host) + ' leitet.' : 'Ein anderes Gerät leitet.'} Du kannst die Leitung übernehmen und mit denselben Leuten neu starten.</p><div><button class="go" data-a="uebern">${ui.sure === 'uebern' ? 'Ja, ich leite jetzt' : 'Leitung übernehmen'}</button></div></div>` : `<div><button class="leise klein" data-a="uebern">${ui.sure === 'uebern' ? 'Wirklich? Dann steuerst du das Spiel' : 'Leitung übernehmen'}</button></div>`;
 const anfragen = () => H() ? V.claims.map(c => `<div class="pan rot"><h3>Neues Gerät: Ist das ${nm(c.pid)}?</h3><div class="row"><button class="go" data-a="claim" data-v="${c.id}" data-ok="1">Ja, bestätigen</button><button data-a="claim" data-v="${c.id}">Nein</button></div></div>`).join('') : '';
 function lobby() {
   const n = V.P.length, liste = `<div class="pan"><h3>Im Saal: ${n}</h3>${n ? `<div class="raster eng ruhig">${V.P.map(p => `<div class="kopf">${photo(p)}<span>${esc(p.n)}</span></div>`).join('')}</div>` : '<p class="soft">Noch ist niemand da.</p>'}</div>`;
@@ -293,6 +296,7 @@ const A = {
   joincode: () => { const c = val('code').toUpperCase(); if (c.length !== 6) return toast('Der Code hat sechs Zeichen.'); code = c; role = 'ich'; tok = myTok(); connect(); },
   boardcode: () => { const c = val('code').toUpperCase(); if (c.length !== 6) return toast('Gib zuerst den Code ein.'); T.start(); code = c; role = 'board'; tok = ''; connect(); },
   create: async () => { if (busy) return; busy = true; const t = token(); try { tok = t; code = null; const j = await api({ a: 'create', used: store('used') || [] }); code = j.code; const a = store('tok') || {}; a[code] = t; store('tok', a); role = 'ich'; busy = false; const c = store('cfg'); if (c) await api({ a: 'host', do: 'cfg', cfg: { ...c, opt: { ...CFG().opt, ...c.opt } } }).catch(() => {}); connect(); } catch (e) { toast(e.message); } finally { busy = false; } },
+  uebern: async () => { if (ui.sure !== 'uebern') { ui.sure = 'uebern'; return render(V); } ui.sure = null; if (await send({ a: 'act', do: 'uebernehmen' })) toast('Du leitest jetzt. Die Knöpfe sind unten.'); },
   snap: () => kamera(true), gal: () => kamera(false), nophoto: () => { ui.photo = null; ui.name = val('name') || ui.name; const i = store('ich') || {}; delete i.photo; store('ich', i); render(V); }, back: v => send({ a: 'join', back: v }),
   nichtmit: () => { ui.nichtmit = true; render(V); }, domit: () => { ui.nichtmit = false; render(V); }, boardlink: () => { ui.d = 'bildschirm'; render(V); },
   d: v => { ui.d = v; ui.sure = null; render(V); }, d2: () => { if (!T.isOn()) { T.start(); T.glocke(); delete last.kopf; render(V); } else tonDlg(); }, dzu: () => { dlg.close(); },

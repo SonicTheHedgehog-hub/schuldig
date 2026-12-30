@@ -104,6 +104,7 @@ function handeln(S, p, m, now) {
   fail('Unbekannte Anfrage.');
 }
 export function playerAct(S, p, m, now) {
+  if (m.do === 'uebernehmen') { S.host = p.tok; S.hostNeu = (S.hostNeu || 0) + 1; return; } // Falls das Gerät der Leitung weg ist
   if (m.rd != null && m.rd !== S.rd) fail('Diese Runde ist schon vorbei.');
   if (m.do === 'weg') { if (S.ph !== 'vote') fail('Das geht nur vor dem Urteil.'); if (m.q !== S.q.id) return; return frage(S, zieh(S)[0], now); }
   if (m.do === 'eigen') {
