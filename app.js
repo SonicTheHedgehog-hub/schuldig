@@ -176,7 +176,7 @@ function leiste() {
   if (ph === 'wahl') { info = `${nm(V.ri)} wählt`; b = '<button data-a="h" data-v="force">Zufällig wählen</button>'; }
   if (ph === 'vote') { const f = V.P.filter(p => !p.da); info = f.length > 3 ? warten(f.length) : `Es ${f.length === 1 ? 'fehlt' : 'fehlen'} ${und(f.map(p => esc(p.n)))}`; b = ohne.length ? '<button class="go" data-a="d" data-v="fuer">Eintragen</button>' : f.length < V.P.length ? '<button data-a="h" data-v="force">Jetzt auszählen</button>' : ''; }
   if (ph === 'auf') { if (!aufgedeckt()) { info = 'Stimmen werden gezählt'; } else if (V.res.stich) info = `${nm(V.ri)} entscheidet`; else { const r = V.P.filter(p => p.rl); info = ohne.length ? `<button class="small" data-a="d" data-v="fuer">Eintragen</button>` : r.length ? `${r.length === 1 ? esc(r[0].n) + ' rät' : r.length + ' raten'} noch` : ''; b = `<button class="go" data-a="h" data-v="next">${V.sieger.length ? 'Zum Abspann' : 'Nächster Fall'}</button>`; } }
-  if (ph === 'credits') { info = `<button class="small" data-a="schau">Abspann hier zeigen</button>`; b = '<button class="go" data-a="h" data-v="neu">Neue Runde</button>'; }
+  if (ph === 'credits') { info = `<button class="small" data-a="schau">Abspann zeigen</button>`; b = '<button class="go" data-a="h" data-v="neu">Neue Runde</button>'; }
   return `<div class="leiste"><span>${info}</span>${mehr}${b}</div>`;
 }
 
@@ -218,7 +218,7 @@ function board(o) {
   T.musik(['lobby', 'wahl', 'vote'].includes(V.ph));
   if (cr) { put('bank', ''); put('ziege', ZIEGE ? `<img class="ziege" src="${ZIEGE}" alt="">` : ziege(14, 0)); $('#ziege').classList.toggle('foto', !!ZIEGE); return credits(); }
   $('#ziege').className = ''; put('ziege', V.ph === 'lobby' || SAAL.length ? '' : ziege(V.rd - 1, Math.max(0, 9 - V.rd)));
-  const n = V.P.length, quer = innerWidth > innerHeight, sp = quer ? Math.max(n, 7) : n > 8 ? Math.ceil(n / 2) : Math.max(n, 5); $('#bank').style.setProperty('--sp', sp);
+  const n = V.P.length, quer = innerWidth > innerHeight, sp = quer || n <= 8 ? n : Math.ceil(n / 2); $('#bank').style.setProperty('--sp', sp);
   put('bank', V.ph === 'lobby' ? '' : V.P.map(p => `<div class="sitz ${V.ph === 'vote' && p.da ? 'da' : ''} ${da && r.win.includes(p.id) ? 'w' : ''}" data-id="${p.id}">${photo(p)}${V.ph === 'vote' && p.da ? siegel : ''}<span>${esc(p.n)}</span><i class="st"></i>${V.cfg.mode !== 'spass' && p.k ? `<b class="k">${p.k}</b>` : ''}</div>`).join(''));
   if (V.ph === 'lobby') put('buehne', `<div class="lob"><div><h1 class="logo riesig">Schuldig!</h1><div class="einl">${qr()}<div><p>Handy zücken, Code scannen</p><p class="code">${code}</p><p class="soft adr">${esc(base.replace(/^https?:\/\//, '').replace(/\/$/, ''))}</p></div></div></div><div class="saalliste"><h2>${n ? `Im Saal: ${n}` : 'Der Saal ist noch leer'}</h2><div class="koepfe" style="--c:${n > 12 ? 5 : n > 6 ? 4 : 3}">${V.P.map(p => `<div>${photo(p)}<span>${esc(p.n)}</span></div>`).join('')}</div></div></div>`);
   if (V.ph === 'wahl') put('buehne', `<div class="mitte">${photo(P(V.ri), 'ph gr')}<h2>${nm(V.ri)} wählt die Anklage</h2></div>`);
