@@ -4,7 +4,7 @@ import { SPRUCH } from './texte.js';
 import { MIN, gap, CFG } from './engine.js';
 import * as T from './ton.js';
 import { saal, ziege, siegel } from './zeichnung.js';
-import { SAAL, URTEIL, ABSPANN } from './bilder.js';
+import { SAAL, URTEIL, ABSPANN, ZIEGE } from './bilder.js';
 
 const $ = s => document.querySelector(s), app = $('#app'), dlg = $('#dlg');
 const esc = x => String(x ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -72,8 +72,10 @@ function render(o) {
   dialog(); uhr();
 }
 function kulisse(br) {
-  const s = $('#scene'), L = V?.ph === 'credits' ? ABSPANN : V?.ph === 'auf' && aufgedeckt() && URTEIL.length ? URTEIL : SAAL, src = L.length ? L[(V?.rd || 0) % L.length] : '';
-  if (s.dataset.s !== src || !s.firstChild) { s.dataset.s = src; s.innerHTML = src ? `<img src="${src}" alt="">` : saal; } s.classList.toggle('dunkel', br && ['vote', 'auf', 'wahl'].includes(V?.ph));
+  const s = $('#scene'), L = !br ? SAAL.slice(0, 1) : V?.ph === 'credits' ? ABSPANN : V?.ph === 'auf' && aufgedeckt() && V.res.win.length && URTEIL.length ? URTEIL : SAAL, src = L.length ? L[(V?.rd || 0) % L.length] : '';
+  // Alle Bilder liegen geladen übereinander und blenden weich um. Handys laden nur den Saal
+  if (!SAAL.length) { if (!s.firstChild) s.innerHTML = saal; } else for (const u of br ? [...SAAL, ...URTEIL, ...ABSPANN] : [SAAL[0]]) if (!s.querySelector(`[src="${u}"]`)) { const i = new Image(); i.src = u; i.alt = ''; s.append(i); }
+  s.querySelectorAll('img').forEach(i => i.classList.toggle('da', i.getAttribute('src') === src)); s.classList.toggle('gemalt', !!SAAL.length); s.dataset.b = V?.ph === 'credits' ? 'abspann' : L === URTEIL ? 'urteil' : 'saal'; s.classList.toggle('dunkel', br && ['vote', 'auf', 'wahl'].includes(V?.ph));
 }
 // Restzeit. Läuft sie ab, schließt das Gerät der Leitung die Abstimmung
 function uhr() { const l = V?.tm && V.ph === 'vote' ? Math.max(0, Math.ceil((V.tm - now()) / 1000)) : null; document.querySelectorAll('.uhr').forEach(e => { e.textContent = l == null ? '' : `${Math.floor(l / 60)}:${String(l % 60).padStart(2, '0')}`; e.classList.toggle('knapp', l != null && l < 11); }); if (l === 0 && V.who === 'host' && !busy && uhr.k !== V.tm) { uhr.k = V.tm; host('zeit', { rd: V.rd }); } }
@@ -211,8 +213,8 @@ function board(o) {
   const cr = V.ph === 'credits', da = aufgedeckt(), r = V.res;
   put('kopf', cr ? '' : `<b class="logo">Schuldig!</b>${V.ph === 'lobby' ? '' : `<span>Fall ${V.rd}</span>`}<span class="uhr"></span><span class="grow"></span>${V.ph === 'lobby' ? '' : `<span class="soft">Mitspielen: ${code}</span>`}<button data-a="d2" class="small">${T.isOn() ? 'Ton' : 'Ton einschalten'}</button>`);
   T.musik(['lobby', 'wahl', 'vote'].includes(V.ph));
-  if (cr) { put('bank', ''); put('ziege', ziege(14, 0)); return credits(); }
-  put('ziege', V.ph === 'lobby' ? '' : ziege(V.rd - 1, Math.max(0, 9 - V.rd)));
+  if (cr) { put('bank', ''); put('ziege', ZIEGE ? `<img class="ziege" src="${ZIEGE}" alt="">` : ziege(14, 0)); $('#ziege').classList.toggle('foto', !!ZIEGE); return credits(); }
+  $('#ziege').className = ''; put('ziege', V.ph === 'lobby' || SAAL.length ? '' : ziege(V.rd - 1, Math.max(0, 9 - V.rd)));
   const n = V.P.length, quer = innerWidth > innerHeight, sp = quer ? Math.max(n, 7) : n > 8 ? Math.ceil(n / 2) : Math.max(n, 5); $('#bank').style.setProperty('--sp', sp);
   put('bank', V.ph === 'lobby' ? '' : V.P.map(p => `<div class="sitz ${V.ph === 'vote' && p.da ? 'da' : ''} ${da && r.win.includes(p.id) ? 'w' : ''}" data-id="${p.id}">${photo(p)}${V.ph === 'vote' && p.da ? siegel : ''}<span>${esc(p.n)}</span><i class="st"></i>${V.cfg.mode !== 'spass' && p.k ? `<b class="k">${p.k}</b>` : ''}</div>`).join(''));
   if (V.ph === 'lobby') put('buehne', `<div class="lob"><div><h1 class="logo riesig">Schuldig!</h1><div class="einl">${qr()}<div><p>Handy zücken, Code scannen</p><p class="code">${code}</p><p class="soft adr">${esc(base.replace(/^https?:\/\//, '').replace(/\/$/, ''))}</p></div></div></div><div class="saalliste"><h2>${n ? `Im Saal: ${n}` : 'Der Saal ist noch leer'}</h2><div class="koepfe" style="--c:${n > 12 ? 5 : n > 6 ? 4 : 3}">${V.P.map(p => `<div>${photo(p)}<span>${esc(p.n)}</span></div>`).join('')}</div></div></div>`);
@@ -274,7 +276,7 @@ function credits() {
     const e = $('#buehne'); if (!e || cred !== lauf || cred.i !== n + 1) return; delete last.buehne;
     const alt = e.querySelector('.akt'), ruhig = matchMedia('(prefers-reduced-motion:reduce)').matches; document.querySelectorAll('.abgang').forEach(a => a.remove());
     if (alt && !ruhig) { const w = document.createElement('div'); w.className = 'abgang'; const q = e.getBoundingClientRect(); w.style.cssText = `left:${q.left}px;top:${q.top}px;width:${q.width}px;height:${q.height}px;font-size:${e.style.fontSize}`; w.append(alt); document.body.append(w); setTimeout(() => w.remove(), 2250); }
-    e.replaceChildren(neu); passe(); if (alt && !ruhig) neu.classList.add('rein'); if (n) T.applaus(n === S.length - 2 ? 5 : 2.4); if (n === S.length - 2) T.ziege();
+    $('#ziege').classList.toggle('klein', n >= S.length - 2); e.replaceChildren(neu); passe(); if (alt && !ruhig) neu.classList.add('rein'); if (n) T.applaus(n === S.length - 2 ? 5 : 2.4); if (n === S.length - 2) T.ziege();
     cred.t = cred.i < S.length ? setTimeout(show, n ? 10500 : 5500) : 0;
   };
   cred.show = show; show();

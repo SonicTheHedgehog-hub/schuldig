@@ -1,5 +1,6 @@
 // Eigene Bilder (Querformat 3:2, Ordner bilder/). Leer lassen = gezeichneter Gerichtssaal.
 // Mehrere Einträge wechseln sich von Runde zu Runde ab.
-export const SAAL = [];     // z. B. ['bilder/saal-1.webp', 'bilder/saal-2.webp']
-export const URTEIL = [];   // Hintergrund, wenn jemand verurteilt wird
-export const ABSPANN = [];  // Hintergrund im Abspann
+export const SAAL = ['bilder/saal.webp'];
+export const URTEIL = ['bilder/urteil.webp'];     // Hintergrund, wenn jemand verurteilt wird
+export const ABSPANN = ['bilder/abspann.webp'];   // Hintergrund im Abspann
+export const ZIEGE = 'bilder/abspann-ziege.webp'; // Freigestellte Figur, steht im Abspann vor den Fotos
