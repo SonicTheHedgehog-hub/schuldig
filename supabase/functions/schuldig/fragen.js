@@ -1,5 +1,5 @@
 // Alle Fragen. Eine Zeile: Stufe | Thema | Frage | Tatbestand (steht im Urteil hinter „Schuldig:“)
-// Stufe 1 = harmlos, 2 = frech, 3 = ab 18. Eigene Zeilen könnt ihr einfach dazuschreiben.
+// Stufe 1 = harmlos, 2 = frech, 3 = ab 18, 4 = nur lustig (Thema w). Eigene Zeilen könnt ihr einfach dazuschreiben.
 export const THEMEN = { a: 'Alltag', c: 'Charakter', e: 'Essen', h: 'Handy und Technik', g: 'Arbeit und Geld', r: 'Reisen', p: 'Party und Alkohol', l: 'Liebe und Flirten', k: 'Körper und Peinliches' };
 const ROH = `
 1|a|Wer findet das Auto im Parkhaus erst nach Einbruch der Dunkelheit?|Planloses Kreisen auf Ebene 3
@@ -246,6 +246,86 @@ const ROH = `
 3|k|Wer hat schon einmal beim Pupsen zu viel riskiert?|Riskantes Manöver mit Folgekosten
 3|k|Wer reißt bei der engen Hose zuerst die Naht auf?|Materialermüdung am Gesäß
 3|k|Wer hat schon in der Sauna geguckt und so getan, als wäre da eine Uhr?|Zeitansage an unpassender Körperstelle
-3|k|Wer würde nackt für einen Wohltätigkeitskalender posieren, und zwar für den Januar?|Entblößung für einen guten Zweck`;
+3|k|Wer würde nackt für einen Wohltätigkeitskalender posieren, und zwar für den Januar?|Entblößung für einen guten Zweck
+4|w|Wer würde in einem Duell gegen eine Gans verlieren?|Kapitulation vor Geflügel
+4|w|Wer würde aus Versehen Bürgermeister eines Dorfes, in dem er oder sie nur tanken wollte?|Fahrlässige Amtsübernahme an Zapfsäule 4
+4|w|Wer würde einem Navi widersprechen, bis es weint?|Seelische Zermürbung einer Computerstimme
+4|w|Wer würde als Superheld nur Gurkengläser öffnen können?|Weltrettung im Rahmen der Möglichkeiten
+4|w|Wer würde sich im Maisfeld verlaufen und dort eine Familie gründen?|Sesshaftigkeit zwischen Maiskolben
+4|w|Wer würde eine Taube für einen Geheimagenten halten?|Falsche Enttarnung eines Vogels
+4|w|Wer könnte drei Stunden über Toastbrot reden, ohne Luft zu holen?|Vortrag über Weißbrot ohne Pause
+4|w|Wer würde bei einer Schatzsuche nur die Schaufel verlieren?|Verlust des einzigen Werkzeugs
+4|w|Wer würde versuchen, einen Pinguin zum Einzug zu überreden?|Mietvertrag mit einem Vogel im Frack
+4|w|Wer würde im Weltall zuerst nach dem WLAN-Passwort fragen?|Netzsuche in der Schwerelosigkeit
+4|w|Wer würde beim Limbo gegen eine Giraffe verlieren?|Sportliche Niederlage gegen lange Hälse
+4|w|Wer würde mit einer Kuh ein ernstes Gespräch führen und danach die eigene Meinung ändern?|Beeinflussung durch Rindvieh
+4|w|Wer würde als Statue in der Fußgängerzone nach vier Sekunden kichern?|Lebendigkeit im Dienst
+4|w|Wer würde ein Ufo nur fragen, ob es richtig parkt?|Knöllchen für Außerirdische
+4|w|Wer würde einen Schneemann im Gefrierfach bis August retten?|Unterbringung eines Schneemanns neben den Erbsen
+4|w|Wer würde beim Tauziehen das Seil vergessen?|Tauziehen ohne Tau
+4|w|Wer würde einen Kaktus umarmen, weil er so einsam aussah?|Zuneigung mit Stachelfolge
+4|w|Wer würde ein Orchester dirigieren und dabei einen Kronleuchter treffen?|Taktgefühl mit Sachschaden
+4|w|Wer würde als Pirat seekrank werden, und zwar schon im Hafen?|Meuterei des eigenen Magens
+4|w|Wer würde mit einem Flamingo um die bessere Körperhaltung wetteifern?|Einbeiniges Imponiergehabe
+4|w|Wer würde einen Staudamm bauen, nur um den Biber zu beeindrucken?|Angeberei vor Nagetieren
+4|w|Wer würde in der Drehtür eine halbe Stunde lang höflich andere vorlassen?|Höflichkeit im Kreisverkehr
+4|w|Wer würde ein Märchen erzählen, in dem am Ende alle eine Steuererklärung machen?|Happy End mit Anlage N
+4|w|Wer würde im Wachsfigurenkabinett jemandem die Hand schütteln und auf Antwort warten?|Einseitige Unterhaltung mit Wachs
+4|w|Wer würde ein Pferd reiten und dabei rückwärts sitzen, aber behaupten, das Pferd sei falsch herum?|Verleumdung eines Pferdes
+4|w|Wer würde eine Olympiamedaille gewinnen und sie für Schokolade halten?|Bissspuren an einer Goldmedaille
+4|w|Wer würde die eigene Leibwache aus sieben Enten zusammenstellen?|Unterhaltung einer Schutztruppe mit Schnäbeln
+4|w|Wer würde einen Roboter bauen, der nur seufzen kann?|Erschaffung künstlicher Enttäuschung
+4|w|Wer würde beim Bingo gewinnen und vor Aufregung „Bohne“ rufen?|Falschruf mit Hülsenfrucht
+4|w|Wer würde als Zauberer sich selbst wegzaubern und den Rückweg nicht kennen?|Verschwinden ohne Rückfahrschein
+4|w|Wer würde einen Regenbogen reklamieren, weil eine Farbe fehlt?|Mängelanzeige gegen das Wetter
+4|w|Wer würde ein Schlauchboot durch die Waschanlage steuern?|Seefahrt im Heißwachsprogramm
+4|w|Wer würde einem Eichhörnchen Geld leihen?|Kreditvergabe gegen Nüsse
+4|w|Wer würde in der Bücherei so laut flüstern, dass die Fenster vibrieren?|Flüstern über 90 Dezibel
+4|w|Wer würde bei der Tortenschlacht zuerst probieren und dann werfen?|Verzehr von Munition
+4|w|Wer würde einen Drachen zähmen und ihn Gerald nennen?|Verniedlichung eines Feuerspuckers
+4|w|Wer würde den eigenen Schatten nach dem Weg fragen?|Auskunftsersuchen an der falschen Stelle
+4|w|Wer würde eine Rolltreppe hochlaufen, die nach unten fährt, und stolz auf den Trainingseffekt sein?|Ausdauersport ohne Geländegewinn
+4|w|Wer würde als Ritter in der Rüstung eine Mücke haben?|Kratzversuch durch Vollmetall
+4|w|Wer würde im Zoo versehentlich für eine Attraktion gehalten?|Fütterung trotz Besucherausweis
+4|w|Wer würde ein Wettrennen gegen eine Schildkröte wegen einer Brotzeit verlieren?|Pause auf der Zielgeraden
+4|w|Wer würde ein Musical über Dübel schreiben?|Bühnenreife Befestigungstechnik
+4|w|Wer würde einem Gartenzwerg den Rasen abtreten?|Gebietsabtretung an Tonfiguren
+4|w|Wer würde mit einem Luftballon in der Hand ernsthaft auf den Abflug warten?|Startversuch ohne Flugplan
+4|w|Wer würde beim Bogenschießen den Imbissstand treffen?|Volltreffer in die Currywurst
+4|w|Wer würde einen Teppich fliegen wollen und vorher nach der Einparkhilfe fragen?|Sicherheitsbedenken bei fliegender Auslegeware
+4|w|Wer würde einem Echo das letzte Wort lassen?|Unterlegenheit gegen sich selbst
+4|w|Wer würde eine Zeitreise machen und nur das Mittagessen von gestern noch einmal essen?|Missbrauch der Raumzeit für Lasagne
+4|w|Wer würde beim Topfschlagen die Lampe erwischen?|Verdunkelung mittels Kochlöffel
+4|w|Wer würde ein Alpaka mit in den Aufzug nehmen und so tun, als wäre nichts?|Beförderung von Wolle im Personenaufzug
+4|w|Wer würde einen Berg besteigen und oben merken, dass es der falsche ist?|Gipfelglück an falscher Stelle
+4|w|Wer würde sich beim Versteckspiel hinter einer Glastür verstecken?|Durchschaubares Versteck
+4|w|Wer würde als Clown vor dem eigenen Spiegelbild erschrecken?|Selbsterschreckung mit roter Nase
+4|w|Wer würde eine Banane ans Ohr halten und wirklich auf jemanden warten?|Warteschleife am Südfruchttelefon
+4|w|Wer würde eine Kissenschlacht mit einem Schlachtplan beginnen?|Generalstabsarbeit mit Daunen
+4|w|Wer würde einen Regentanz aufführen und dann den Schirm vergessen haben?|Erfolgreiche Beschwörung ohne Vorsorge
+4|w|Wer würde eine Nudel nach der anderen einzeln begrüßen?|Übertriebene Gastfreundschaft gegenüber Spaghetti
+4|w|Wer würde als Wetterfrosch von der Leiter fallen und trotzdem Sonne melden?|Schönwetterbericht aus der Horizontalen
+4|w|Wer würde beim Schachspiel die Pferde füttern?|Fütterung hölzerner Spielfiguren
+4|w|Wer würde den Mond anrufen wollen und sich in der Vorwahl irren?|Fehlverbindung ins All
+4|w|Wer würde mit einem Kürbis auf dem Kopf einkaufen gehen und sich über Blicke wundern?|Unauffälligkeit in Orange
+4|w|Wer würde eine Wasserrutsche nur mit Schwimmflügeln, Helm und Testament benutzen?|Übervorsicht im Nichtschwimmerbereich
+4|w|Wer würde einem Faultier Zeitmanagement beibringen wollen?|Hektik im Regenwald
+4|w|Wer würde den Weihnachtsmann nach dem Kassenbon fragen?|Umtauschwunsch am Kamin
+4|w|Wer würde aus einem Bällebad gerettet werden müssen?|Seenot in Plastikkugeln
+4|w|Wer würde auf einer einsamen Insel zuerst eine Hausordnung schreiben?|Bürokratie unter Palmen
+4|w|Wer würde einen Kuckuck in der Kuckucksuhr um Ruhe bitten?|Beschwerde beim falschen Vogel
+4|w|Wer würde beim Eierlauf das Ei unterwegs aufessen?|Beweisvernichtung mit Salz
+4|w|Wer würde eine Brücke bauen, die genau neben dem Fluss steht?|Trockenquerung mit Ansage
+4|w|Wer würde im Kostümgeschäft erst nach zwei Stunden merken, dass der Bär ein Kunde ist?|Kaufversuch an einem Mitmenschen
+4|w|Wer würde einen Kuchen backen, den man nur mit der Säge schneiden kann?|Herstellung von Baumaterial mit Puderzucker
+4|w|Wer würde einem Fisch das Schwimmen erklären?|Belehrung eines Fachmanns
+4|w|Wer würde in einer Ritterburg nach der Fußbodenheizung fragen?|Komfortanspruch im Burgverlies
+4|w|Wer würde die Polonaise anführen und alle in die Besenkammer lotsen?|Irrführung einer Menschenschlange
+4|w|Wer würde mit Taucherbrille Zwiebeln schneiden und das für völlig normal halten?|Tauchgang am Schneidebrett
+4|w|Wer würde einen Papagei kaufen und nach einer Woche genauso reden wie er?|Sprachübernahme durch Federvieh
+4|w|Wer würde ein Fass aufmachen, obwohl nur nach einem Glas Wasser gefragt wurde?|Fassöffnung ohne Notwendigkeit
+4|w|Wer würde auf dem Karussell seekrank werden, bevor es losfährt?|Vorauseilender Drehschwindel
+4|w|Wer würde den Osterhasen wegen unerlaubten Betretens des Gartens anzeigen?|Anzeige gegen einen Saisonarbeiter
+4|w|Wer würde einen Kopfstand machen und von dort aus eine Pizza bestellen?|Bestellung mit Blut im Kopf`;
 export const fid = t => { let h = 5381; for (const c of t) h = (h * 33 ^ c.codePointAt(0)) >>> 0; return h.toString(36); };
 export const FRAGEN = ROH.trim().split('\n').map(z => { const [s, k, t, d] = z.split('|'); return { s: +s, k, t, d, id: fid(t) }; });

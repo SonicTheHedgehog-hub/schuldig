@@ -5,7 +5,7 @@ for (let k = 0; k < 1500; k++) {
   const n = 3 + k % 13, S = newGame('ABC', 'HOSTTOK', []); let now = 1e6;
   join(S, { name: 'Chef' }, 'HOSTTOK'); for (let i = 1; i < n; i++) i % 5 === 4 ? hostAct(S, { do: 'ohne', name: 'O' + i }, now) : i % 5 === 3 ? hostAct(S, { do: 'bot' }, now) : join(S, { name: 'P' + i }, 'TOK' + i);
   const mode = ['karten', 'mehrheit', 'spass'][k % 3], opt = Object.fromEntries(['raten', 'strafe', 'drei', 'selbst', 'offen', 'haelfte', 'nur'].map(x => [x, k < 300 ? (x === 'raten' ? 1 : 0) : Math.random() < .5]));
-  hostAct(S, { do: 'cfg', cfg: { stufe: 1 + k % 3, mode, opt, zeit: k % 2 ? 30 : 0, aus: k % 4 ? [] : ['p', 'l'] } }, now);
+  hostAct(S, { do: 'cfg', cfg: { stufe: 1 + (k >> 1) % 4, mode, opt, zeit: k % 2 ? 30 : 0, aus: k % 4 ? [] : ['p', 'l'] } }, now);
   playerAct(S, S.P[0], { do: 'eigen', t: 'wer testet hier eigentlich' }, now); hostAct(S, { do: 'eig', id: S.eig[0].id, ok: 1 }, now);
   hostAct(S, { do: 'start' }, now); lauf(S, now); const seen = new Set(); let steps = 0, urt = 0, richtig = 0;
   const pruef = () => { // Geheimnisse

@@ -31,7 +31,8 @@ export function claim(S, name, tok) {
 const BOTS = ['Bot Berta', 'Bot Bruno', 'Bot Carla', 'Bot Dieter', 'Bot Elke', 'Bot Fritz', 'Bot Gisela', 'Bot Horst', 'Bot Inge', 'Bot Jürgen', 'Bot Karin', 'Bot Lothar', 'Bot Moni', 'Bot Norbert', 'Bot Olga', 'Bot Paul', 'Bot Rita', 'Bot Sepp', 'Bot Tina', 'Bot Uwe'];
 
 /* ---------- Fragen ziehen ---------- */
-const passt = (S, f) => f.s <= S.cfg.stufe && f.s >= S.cfg.stufe - 1 && !S.cfg.aus.includes(f.k);
+// Stufe 4 „Nur lustig“ steht für sich: keine Mischung mit den anderen, keine Themenauswahl
+const passt = (S, f) => S.cfg.stufe === 4 ? f.s === 4 : f.s <= S.cfg.stufe && f.s >= S.cfg.stufe - 1 && !S.cfg.aus.includes(f.k);
 export const vorrat = c => FRAGEN.filter(f => passt({ cfg: c }, f)).length;
 function zieh(S, n = 1, ohne = []) {
   const out = [];
@@ -138,7 +139,7 @@ export function hostAct(S, m, now) {
     case 'claim': { const c = S.claims.find(x => x.id === m.id); if (!c) return; S.claims = S.claims.filter(x => x !== c); if (m.ok) { const p = need(S, c.pid); if (p.tok === S.host) fail('Das ist die Leitung selbst.'); p.tok = c.tok; delete p.ohne; } return; }
     case 'leiter': { const p = need(S, m.id); if (p.bot || p.ohne) fail('Diese Person hat kein Handy im Spiel.'); S.host = p.tok; return; }
     case 'cfg': {
-      const c = S.cfg, x = m.cfg || {}; if (x.stufe) c.stufe = Math.max(1, Math.min(3, +x.stufe | 0)); if (Array.isArray(x.aus)) c.aus = x.aus.filter(k => THEMEN[k]);
+      const c = S.cfg, x = m.cfg || {}; if (x.stufe) c.stufe = Math.max(1, Math.min(4, +x.stufe | 0)); if (Array.isArray(x.aus)) c.aus = x.aus.filter(k => THEMEN[k]);
       if (['karten', 'mehrheit', 'spass'].includes(x.mode)) { if (x.mode !== c.mode && S.ph !== 'lobby') fail('Die Wertung lässt sich nur vor dem Start ändern.'); c.mode = x.mode; }
       if (x.ziel != null) c.ziel = Math.max(0, Math.min(20, +x.ziel | 0)); if (x.zeit != null) c.zeit = Math.max(0, Math.min(180, +x.zeit | 0)); if (x.opt) for (const k in c.opt) if (k in x.opt) c.opt[k] = x.opt[k] ? 1 : 0; return;
     }
