@@ -56,7 +56,11 @@ function photo(p, cls = 'ph') {
 const qr = () => { const q = window.qrcode(0, 'M'); q.addData(base + '?c=' + code); q.make(); return `<div class="qr">${q.createSvgTag({ scalable: true, margin: 0 })}</div>`; };
 const last = {};
 function put(id, html) { const e = document.getElementById(id); if (!e || last[id] === html) return false; const f = document.activeElement, fi = f?.id, s = f?.selectionStart, val = f?.value; last[id] = html; const T0 = [...e.querySelectorAll('input[type=text],textarea')].map(x => [x.id, x.value]); e.innerHTML = html; T0.forEach(([i, v]) => { const n = document.getElementById(i); if (n && v) n.value = v; }); if (fi && fi !== id) { const n = document.getElementById(fi); if (n && e.contains(n)) { if (n.type === 'text' || n.tagName === 'TEXTAREA') n.value = val; n.focus(); try { n.setSelectionRange(s, s); } catch { } } } return true; }
-function shell(k, html) { if (app.dataset.k === k) return; app.dataset.k = k; for (const i in last) if (i !== 'dlgin') delete last[i]; app.innerHTML = html; scrollTo(0, 0); }
+function shell(k, html) { if (app.dataset.k === k) return; app.dataset.k = k; for (const i in last) if (i !== 'dlgin') delete last[i]; app.innerHTML = html; hoch(); }
+// Nur <main> scrollt, nie die ganze Seite. Sonst verrutschen auf dem iPad Balken und Satz
+function hoch() { const m = $('main'); if (m) m.scrollTop = 0; scrollTo(0, 0); }
+// Nach dem Schließen der Tastatur lässt iOS die Seite manchmal verschoben stehen
+document.addEventListener('focusout', () => setTimeout(() => { if (!/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || '')) scrollTo(0, 0); }, 120));
 let wecker;
 const aufgedeckt = () => V.ph === 'auf' && now() >= V.res.ende;
 function render(o) {
@@ -118,7 +122,7 @@ function raster(d, { ohne = [], weg = [], an, x = '' } = {}) { const L = V.P.fil
 function spieler() {
   shell('sp' + (V.ph === 'lobby' ? 'l' : ''), `<main class="${H() ? 'leitet' : ''}"><div id="oben"></div><div id="mitte" class="stapel"></div></main><div id="leiste"></div>`);
   put('oben', `<header class="kopfzeile"><b class="logo">Schuldig!</b>${V.ph !== 'lobby' && V.ph !== 'credits' ? `<span>Fall ${V.rd}</span>` : ''}<span class="uhr"></span>${V.me ? `<span class="ich">${photo(P(V.me.id))}${V.cfg.mode !== 'spass' && V.ph !== 'lobby' && P(V.me.id).k !== '' ? `<b>${P(V.me.id).k}</b>` : ''}</span>` : ''}</header>`);
-  const k = V.rd + V.ph + (V.q?.id || ''); if (ui.k !== k) { ui.k = k; ui.aendern = false; ui.sure = null; scrollTo(0, 0); }
+  const k = V.rd + V.ph + (V.q?.id || ''); if (ui.k !== k) { ui.k = k; ui.aendern = false; ui.sure = null; hoch(); }
   put('mitte', { lobby, wahl, vote, auf, credits: finale }[V.ph]() + uebernahme()); put('leiste', H() ? leiste() : '');
 }
 // Jeder kann die Leitung übernehmen, falls das leitende Gerät weg ist. Zweimal tippen, damit es nicht aus Versehen passiert
