@@ -249,8 +249,10 @@ function zaehlen() {
 }
 // Passt der Inhalt nicht, wird die Schrift kleiner, bis alles ohne Scrollen sichtbar ist
 function passe() {
-  const b = $('#buehne'); if (!b) return; let z = Math.min(innerWidth / (innerWidth > innerHeight ? 46 : 32), innerHeight / 32); b.style.fontSize = z + 'px';
+  const b = $('#buehne'); if (!b) return; const k = innerWidth + 'x' + innerHeight + (b.querySelector('.akt') ? Math.random() : last.buehne) + (document.fonts?.status || '') + $('#bank').offsetHeight; if (passe.k === k) return; passe.k = k;
+  b.classList.add('mess'); let z = Math.min(innerWidth / (innerWidth > innerHeight ? 46 : 32), innerHeight / 32); b.style.fontSize = z + 'px';
   for (let i = 0; i < 40 && (b.scrollHeight > b.clientHeight + 1 || b.scrollWidth > b.clientWidth + 1); i++) { z *= .96; b.style.fontSize = z + 'px'; }
+  b.classList.remove('mess'); // Bewegung war nur beim Messen angehalten
 }
 addEventListener('resize', () => V && $('#buehne') && (render(V), passe()));
 document.fonts?.ready.then(() => $('#buehne') && passe());

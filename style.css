@@ -69,3 +69,6 @@ dialog{border:0;padding:0;background:var(--nacht);color:var(--kalk);width:min(62
 .credits #ziege.foto{transform:none;left:1.2vw;bottom:0;width:clamp(150px,21vw,300px);filter:drop-shadow(0 8px 14px #000a);transition:width .8s}.credits #ziege.foto.klein{width:11vw}.lob p{text-shadow:0 2px 8px #000}
 .gf,#buehne h1,#buehne h2,.witz,.vor,.fehlt,.za,.unten .nach{text-shadow:0 2px 10px #000c}
 @media(orientation:portrait){.credits #ziege.foto{width:150px}}
+/* Großer Bildschirm auf einem Handy: Kopfzeile kürzen, damit nichts überlappt */
+@media(max-width:600px){#kopf{gap:10px;padding:8px 14px;font-size:15px;min-height:54px}#kopf>*{white-space:nowrap;flex:none}#kopf .grow{flex:1}#kopf .logo{font-size:22px}#kopf .uhr{font-size:24px}#kopf button{font-size:14px;padding:4px 10px}#kopf span:last-of-type:not(.grow):not(.uhr){display:none}}
+.mess *{animation:none!important}
