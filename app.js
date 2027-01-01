@@ -1,7 +1,7 @@
 import { API, KEY } from './config.js';
 import { THEMEN } from './fragen.js';
 import { SPRUCH } from './texte.js';
-import { MIN, gap, CFG } from './engine.js';
+import { MIN, gap, VOR, CFG } from './engine.js';
 import * as T from './ton.js';
 import { saal, ziege, siegel } from './zeichnung.js';
 import { SAAL, URTEIL, ABSPANN, ZIEGE } from './bilder.js';
@@ -36,20 +36,24 @@ function closed() { gone = true; V = null; T.stop(); credStop(); if (dlg.open) d
 let sb = null;
 function connect() {
   history.replaceState(null, '', base + '?c=' + code + (role === 'board' ? '&t=1' : '')); store('last', { code, role }); gone = false; V = null; ui = {}; sync(true);
-  if (KEY !== 'x') try { sb = sb || window.supabase.createClient(API, KEY, { auth: { persistSession: false } }); if (chan) sb.removeChannel(chan); chan = sb.channel('sd:' + code).on('broadcast', { event: 'v' }, p => p.payload?.closed ? closed() : sync()).subscribe(); } catch { /* Abfrage im Takt reicht als Ersatz */ }
+  if (KEY !== 'x') try { sb = sb || window.supabase.createClient(API, KEY, { auth: { persistSession: false } }); if (chan) sb.removeChannel(chan); chan = sb.channel('sd:' + code).on('broadcast', { event: 'v' }, p => p.payload?.closed ? closed() : sync()).subscribe(x => { const neu = x === 'SUBSCRIBED'; if (neu && !signal) sync(); signal = neu; }); } catch { /* Abfrage im Takt reicht als Ersatz */ }
   navigator.wakeLock?.request('screen').catch(() => {});
 }
-setInterval(() => { if (!document.hidden) sync(); }, KEY === 'x' ? 500 : 4000);
+// Normalerweise kommt ein Signal. Steht die Verbindung dafür nicht, wird öfter nachgefragt
+let signal = false, zuletzt = 0;
+setInterval(() => { const t = Date.now(); if (document.hidden || t - zuletzt < (KEY === 'x' ? 400 : !signal || role === 'board' || V?.who === 'host' ? 1900 : 3900)) return; zuletzt = t; sync(); }, 500);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && code) { sync(); navigator.wakeLock?.request('screen').catch(() => {}); } });
 function myTok() { const a = store('tok') || {}; if (!a[code]) { a[code] = token(); const k = Object.keys(a); if (k.length > 12) delete a[k[0]]; store('tok', a); } return a[code]; }
 
 /* ---------- Bausteine ---------- */
 const P = id => V.P.find(p => p.id === id) || { id, n: 'Jemand', ph: 0 }, nm = id => esc(P(id).n);
 const und = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' und ' + a.at(-1);
-const pics = {}, want = new Set();
+const pics = {}, want = new Set(); let offen_ = [];
+// Sammelt alle fehlenden Fotos und holt sie mit einer einzigen Anfrage
+function holen() { const L = offen_; offen_ = []; if (!L.length || !code) return; api({ a: 'photos', ids: L.map(x => x[1]) }).then(j => { L.forEach(([k, id]) => { if (j.data?.[id]?.startsWith('data:image/jpeg')) pics[k] = j.data[id]; }); if (V) render(V); }).catch(() => L.forEach(x => want.delete(x[0]))); }
 function photo(p, cls = 'ph') {
   const k = code + p.id + '-' + p.ph; if (p.ph && pics[k]) return `<img class="${cls}" src="${pics[k]}" alt="">`;
-  if (p.ph && !want.has(k)) { want.add(k); api({ a: 'photo', id: p.id }).then(j => { if (j.data?.startsWith('data:image/jpeg')) { pics[k] = j.data; if (V) render(V); } }).catch(() => want.delete(k)); }
+  if (p.ph && !want.has(k)) { want.add(k); offen_.push([k, p.id]); clearTimeout(holen.t); holen.t = setTimeout(holen, 25); }
   const c = ['#b5432f', '#2f7d78', '#a8721f', '#55579a', '#56803f', '#8d4470'][[...p.n].reduce((a, c) => a + c.charCodeAt(0), 0) % 6];
   return `<svg class="${cls}" viewBox="0 0 60 60" aria-hidden="true"><path fill="${c}" d="M0 0h60v60H0z"/><path d="M30 11a12.500 13 0 0 1 0 26 12.500 13 0 0 1 0-26zM8 60q1-21 22-21t22 21z" fill="#18242c"/><text x="30" y="31" text-anchor="middle" font-size="17" font-weight="800" fill="#ece3cf" font-family="Alegreya,sans-serif">${esc([...p.n.replace(/^Bot /, '')][0]?.toUpperCase())}</text></svg>`;
 }
@@ -117,7 +121,7 @@ fileIn.onchange = async () => {
 
 /* ---------- Handy: Spielen und Leiten ---------- */
 const H = () => V.who === 'host';
-const STUFE = { 4: ['Nur lustig', 'Reiner Quatsch. Niemand wird bloßgestellt.'], 1: ['Harmlos', 'Geht auch mit Oma und Kindern.'], 2: ['Frech', 'Mit Seitenhieben, aber jugendfrei.'], 3: ['Ab 18', 'Anzüglich, nur für Erwachsene.'] };
+const STUFE = { 5: ['Schon mal passiert?', 'Peinliche Erlebnisse. Wer verurteilt wird, darf gestehen oder schweigen.'], 4: ['Nur lustig', 'Reiner Quatsch. Niemand wird bloßgestellt.'], 1: ['Harmlos', 'Geht auch mit Oma und Kindern.'], 2: ['Frech', 'Mit Seitenhieben, aber jugendfrei.'], 3: ['Ab 18', 'Anzüglich, nur für Erwachsene.'] };
 function raster(d, { ohne = [], weg = [], an, x = '' } = {}) { const L = V.P.filter(p => !ohne.includes(p.id)); return `<div class="raster ${L.length > 9 ? 'eng' : ''}">${L.map(p => `<button class="kopf ${an === p.id ? 'an' : ''}" data-a="${d}" data-v="${p.id}" ${x} ${weg.includes(p.id) ? 'disabled' : ''}>${photo(p)}<span>${esc(p.n)}</span></button>`).join('')}</div>`; }
 function spieler() {
   shell('sp' + (V.ph === 'lobby' ? 'l' : ''), `<main class="${H() ? 'leitet' : ''}"><div id="oben"></div><div id="mitte" class="stapel"></div></main><div id="leiste"></div>`);
@@ -136,6 +140,7 @@ function lobby() {
   ${V.me ? '' : `<div class="pan">${ui.nichtmit ? '<div class="row"><span class="grow">Du leitest, ohne mitzuspielen.</span><button class="small" data-a="domit">Doch mitspielen</button></div>' : `${formular('Ich spiele mit')}<div><button class="leise" data-a="nichtmit">Ich leite nur</button></div>`}</div>`}
   <div class="kacheln"><button data-a="d" data-v="leute"><b>Leute</b><span>${mz(n, 'Person', 'Personen')}</span></button><button data-a="d" data-v="spiel"><b>Spiel</b><span>${STUFE[c.stufe][0]}, ${{ karten: 'Karten sammeln', mehrheit: 'Mehrheit treffen', spass: 'ohne Punkte' }[c.mode]}</span></button><button data-a="d" data-v="fragen"><b>Fragen</b><span>${neu ? mz(neu, 'neuer Vorschlag', 'neue Vorschläge') : `${V.vorrat} im Stapel`}</span></button><button data-a="d" data-v="regeln"><b>Regeln</b><span>in einer Minute</span></button></div>${liste}`;
 }
+const GEST = { ja: n => `„Stimmt!“ ${n}, erzähl!`, nein: n => `„Stimmt nicht!“ Glaubt ihr ${n}?`, still: n => `${n}: „Kein Kommentar.“ Das sagt alles` };
 const frage = () => `<p class="frage">${esc(V.q.t)}</p>`;
 function wahl() {
   if (!V.wahl) return `<div class="mitte">${photo(P(V.ri), 'ph gr')}<h2>${nm(V.ri)} wählt die Anklage</h2><p class="soft">Wer richtet, liest die Frage gleich laut vor.</p></div>`;
@@ -160,9 +165,11 @@ function auf() {
   if (!aufgedeckt()) return `${frage()}<div class="mitte"><h2>Das Gericht zählt aus</h2><p class="soft">Augen auf den großen Bildschirm.</p></div>`;
   const r = V.res, me = V.me, g = me?.g, ich = V.ri === me?.id;
   if (r.stich) return `${frage()}<h2>Gleichstand</h2>${ich || (H() && P(V.ri).ohne) ? `<p>${ich ? 'Du richtest' : nm(V.ri) + ' richtet'}. Wer ist schuldig?</p>${raster('stich', { ohne: V.P.map(p => p.id).filter(i => !r.best.includes(i)) })}` : `<p>${nm(V.ri)} entscheidet zwischen ${und(r.best.map(nm))}.</p>`}`;
-  let rate = '';
+  let rate = '', gest = '';
+  // Geständnis: am eigenen Handy, für Personen ohne Handy bei der Leitung
+  if (r.ge) { const frag = (id, w) => `<div class="pan gest"><h3>${w ? nm(id) + ', s' : 'S'}timmt das?</h3><div class="gk"><button class="go" data-a="gest" data-p="${w ? id : ''}" data-v="ja">Stimmt!</button><button data-a="gest" data-p="${w ? id : ''}" data-v="nein">Stimmt nicht!</button><button data-a="gest" data-p="${w ? id : ''}" data-v="still">Kein Kommentar</button></div></div>`; gest = r.win.map(i => r.ge[i] ? `<p class="antwort ${r.ge[i]}">${GEST[r.ge[i]](nm(i))}</p>` : i === me?.id ? frag(i) : H() && P(i).ohne ? frag(i, 1) : `<p class="soft">${nm(i)} überlegt, ob das stimmt.</p>`).join(''); }
   if (g && (g.left || g.hit.length || g.miss.length)) rate = `<div class="pan">${g.left ? `<h3>Du hast ${mz(r.cnt[me.id], 'Stimme', 'Stimmen')} bekommen. Von wem?</h3><p class="soft">Noch ${mz(g.left, 'Versuch', 'Versuche')}. Nicht Erratenes bleibt für immer geheim.</p>` : '<h3>Deine Ermittlung ist beendet</h3>'}${g.hit.length ? `<p class="ja">Erwischt: ${und(g.hit.map(nm))}</p>` : ''}${g.miss.length ? `<p class="soft">Nicht dabei: ${und(g.miss.map(nm))}</p>` : ''}${g.left ? raster('raten', { ohne: V.cfg.opt.selbst ? [] : [me.id], weg: [...g.hit, ...g.miss] }) + '<div><button class="leise" data-a="genug">Ich will es nicht wissen</button></div>' : ''}</div>`;
-  return `${anfragen()}<p class="frage kl">${esc(V.q.t)}</p>${ergebnis(rate)}${trefferText()}${offen()}${V.sieger.length ? `<div class="pan rot"><h2>${und(V.sieger.map(nm))} ${V.sieger.length > 1 ? 'haben' : 'hat'} das Ziel erreicht</h2><p>Gleich kommt der Abspann.</p></div>` : ''}<div><button class="leise" data-a="d" data-v="eigen">Eigene Frage vorschlagen</button></div>`;
+  return `${anfragen()}<p class="frage kl">${esc(V.q.t)}</p>${ergebnis(gest + rate)}${trefferText()}${offen()}${V.sieger.length ? `<div class="pan rot"><h2>${und(V.sieger.map(nm))} ${V.sieger.length > 1 ? 'haben' : 'hat'} das Ziel erreicht</h2><p>Gleich kommt der Abspann.</p></div>` : ''}<div><button class="leise" data-a="d" data-v="eigen">Eigene Frage vorschlagen</button></div>`;
 }
 function finale() {
   const z = V.me && V.ab.pers[V.me.id];
@@ -179,7 +186,7 @@ function leiste() {
   const ohne = V.P.filter(p => p.ohne && (ph === 'vote' ? !V.fuer[p.id].vote : ph === 'auf' && aufgedeckt() && V.fuer[p.id].g?.left));
   if (ph === 'wahl') { info = `${nm(V.ri)} wählt`; b = '<button data-a="h" data-v="force">Zufällig wählen</button>'; }
   if (ph === 'vote') { const f = V.P.filter(p => !p.da); info = f.length > 3 ? warten(f.length) : `Es ${f.length === 1 ? 'fehlt' : 'fehlen'} ${und(f.map(p => esc(p.n)))}`; b = ohne.length ? '<button class="go" data-a="d" data-v="fuer">Eintragen</button>' : f.length < V.P.length ? '<button data-a="h" data-v="force">Jetzt auszählen</button>' : ''; }
-  if (ph === 'auf') { if (!aufgedeckt()) { info = 'Stimmen werden gezählt'; } else if (V.res.stich) info = `${nm(V.ri)} entscheidet`; else { const r = V.P.filter(p => p.rl); info = ohne.length ? `<button class="small" data-a="d" data-v="fuer">Eintragen</button>` : r.length ? `${r.length === 1 ? esc(r[0].n) + ' rät' : r.length + ' raten'} noch` : ''; b = `<button class="go" data-a="h" data-v="next">${V.sieger.length ? 'Zum Abspann' : 'Nächster Fall'}</button>`; } }
+  if (ph === 'auf') { if (!aufgedeckt()) { info = 'Stimmen werden gezählt'; b = '<button data-a="h" data-v="sofort">Sofort zeigen</button>'; } else if (V.res.stich) info = `${nm(V.ri)} entscheidet`; else { const r = V.P.filter(p => p.rl); info = ohne.length ? `<button class="small" data-a="d" data-v="fuer">Eintragen</button>` : r.length ? `${r.length === 1 ? esc(r[0].n) + ' rät' : r.length + ' raten'} noch` : ''; b = `<button class="go" data-a="h" data-v="next">${V.sieger.length ? 'Zum Abspann' : 'Nächster Fall'}</button>`; } }
   if (ph === 'credits') { info = `<button class="small" data-a="schau">Abspann zeigen</button>`; b = '<button class="go" data-a="h" data-v="neu">Neue Runde</button>'; }
   return `<div class="leiste"><span>${info}</span>${mehr}${b}</div>`;
 }
@@ -189,13 +196,13 @@ const OPT = { raten: ['Stimmen erraten', 'Wer Stimmen bekam, darf pro Stimme ein
 const WERT = { karten: ['Karten sammeln', 'Wer die meisten Stimmen hat, bekommt die Karte.'], mehrheit: ['Mehrheit treffen', 'Einen Punkt gibt es, wenn deine Stimme bei der schuldigen Person lag. Dadurch sieht man auch, wer so gestimmt hat.'], spass: ['Nur zum Spaß', 'Keine Punkte. Ihr hört auf, wann ihr wollt.'] };
 const wahlknopf = (a, k, an, [t, d], dis) => `<button class="option ${an ? 'an' : ''}" data-a="${a}" data-v="${k}" aria-pressed="${!!an}" ${dis ? 'disabled' : ''}><b>${t}</b><span>${d}</span></button>`;
 const D = {
-  regeln: () => `<h2>So läuft es</h2><ol class="regeln"><li>Jemand richtet und liest die Frage laut vor.</li><li>Alle stimmen am Handy geheim ab, zu wem sie am besten passt.</li><li>Die Stimmen werden einzeln aufgedeckt. Die meisten bringen das Urteil und eine Karte. Bei Gleichstand entscheidet, wer richtet.</li><li>Wer Stimmen bekam, darf raten, von wem. Bei einem Treffer erfahren es alle.</li><li>Wer zuerst ${V.ziel} ${V.cfg.mode === 'mehrheit' ? 'Punkte' : 'Karten'} hat, gewinnt. Ob das ein Sieg ist, muss jeder selbst wissen.</li></ol><p class="soft">Eine Frage passt euch nicht? Jeder kann sie still überspringen. Niemand erfährt, wer es war.</p>`,
-  eigen: () => `<h2>Eigene Frage</h2><p class="soft">Sie muss mit „Wer“ beginnen. Die Leitung gibt sie frei und sieht dabei keinen Namen.</p><textarea id="eig" rows="3" maxlength="120" placeholder="Wer würde …?" aria-label="Deine Frage"></textarea><div><button class="go" data-a="eigen">Einreichen</button></div>`,
+  regeln: () => `<h2>So läuft es</h2><ol class="regeln"><li>Jemand richtet und liest die Frage laut vor.</li><li>Alle stimmen am Handy geheim ab, zu wem sie am besten passt.</li><li>Die Stimmen werden einzeln aufgedeckt. Die meisten bringen das Urteil und eine Karte. Bei Gleichstand entscheidet, wer richtet.</li><li>Wer Stimmen bekam, darf raten, von wem. Bei einem Treffer erfahren es alle.</li><li>Heißt die Frage „schon mal …“, darf die verurteilte Person gestehen, abstreiten oder schweigen. Wer gesteht, erzählt die Geschichte.</li><li>Wer zuerst ${V.ziel} ${V.cfg.mode === 'mehrheit' ? 'Punkte' : 'Karten'} hat, gewinnt. Ob das ein Sieg ist, muss jeder selbst wissen.</li></ol><p class="soft">Eine Frage passt euch nicht? Jeder kann sie still überspringen. Niemand erfährt, wer es war.</p>`,
+  eigen: () => `<h2>Eigene Frage</h2><p class="soft">Sie muss mit „Wer“ oder „Wem“ beginnen. Bei „schon mal“ darf die Person danach gestehen. Die Leitung gibt sie frei und sieht dabei keinen Namen.</p><textarea id="eig" rows="3" maxlength="120" placeholder="Wer hat schon mal …?" aria-label="Deine Frage"></textarea><div><button class="go" data-a="eigen">Einreichen</button></div>`,
   leute: () => `<h2>Leute</h2>${V.P.map(p => `<div class="person">${photo(p)}<b>${esc(p.n)}<small>${p.bot ? 'Computer' : p.ohne ? 'ohne Handy' : p.id === V.host ? 'leitet' : ''}</small></b>${p.bot ? '' : `<button class="small" data-a="fotofuer" data-v="${p.id}">Foto</button>`}${!p.bot && !p.ohne && p.id !== V.host ? `<button class="small" data-a="sicher" data-d="leiter" data-v="${p.id}">${ui.sure === 'leiter' + p.id ? 'Wirklich?' : 'Leitung geben'}</button>` : ''}<button class="small leise" data-a="sicher" data-d="kick" data-v="${p.id}">${ui.sure === 'kick' + p.id ? 'Wirklich?' : 'Entfernen'}</button></div>`).join('') || '<p class="soft">Noch ist niemand da.</p>'}<h3>Jemand ohne Handy</h3><div class="row nw"><input type="text" id="oname" maxlength="16" placeholder="Name" aria-label="Name der Person"><button data-a="ohne">Dazu</button></div><p class="soft klein">Du trägst dann für diese Person ein.</p><h3>Zum Ausprobieren</h3><div><button data-a="h" data-v="bot">Computerspieler dazu</button></div>`,
-  spiel: () => { const c = V.cfg, L = V.ph === 'lobby'; return `<h2>Spiel</h2><h3>Welche Fragen?</h3><div class="opts drei">${[4, 1, 2, 3].map(s => wahlknopf('stufe', s, c.stufe === s, STUFE[s])).join('')}</div>${c.stufe === 3 ? '<p class="hinweis">Bitte nur, wenn alle in der Runde volljährig sind.</p>' : ''}<h3>Wertung</h3><div class="opts">${Object.keys(WERT).map(k => wahlknopf('mode', k, c.mode === k, WERT[k], !L && c.mode !== k)).join('')}</div>
+  spiel: () => { const c = V.cfg, L = V.ph === 'lobby'; return `<h2>Spiel</h2><h3>Welche Fragen?</h3><div class="opts drei">${[4, 5, 1, 2, 3].map(s => wahlknopf('stufe', s, c.stufe === s, STUFE[s])).join('')}</div>${c.stufe === 3 ? '<p class="hinweis">Bitte nur, wenn alle in der Runde volljährig sind.</p>' : ''}<h3>Wertung</h3><div class="opts">${Object.keys(WERT).map(k => wahlknopf('mode', k, c.mode === k, WERT[k], !L && c.mode !== k)).join('')}</div>
     ${c.mode === 'spass' ? '' : `<div class="zeile"><b>Ziel<small>${c.ziel ? 'selbst gewählt' : 'automatisch nach Gruppengröße'}</small></b><button class="small" data-a="ziel" data-v="-1" aria-label="weniger">−</button><b class="zahl">${V.ziel}</b><button class="small" data-a="ziel" data-v="1" aria-label="mehr">+</button>${c.ziel ? '<button class="small leise" data-a="ziel" data-v="0">Auto</button>' : ''}</div>`}
     <h3>Zeit zum Abstimmen</h3><div class="row">${[[0, 'Ohne Uhr'], [30, '30 s'], [60, '60 s'], [90, '90 s']].map(([z, t]) => `<button class="small ${c.zeit === z ? 'an' : ''}" data-a="zeit" data-v="${z}">${t}</button>`).join('')}</div><h3>Extras</h3><div class="opts">${Object.keys(OPT).map(k => `<label class="schalter"><input type="checkbox" data-a="opt" data-v="${k}" ${c.opt[k] ? 'checked' : ''}><span><b>${OPT[k][0]}</b><small>${OPT[k][1]}</small></span></label>`).join('')}</div><p class="soft klein">Dieses Gerät merkt sich alles fürs nächste Mal.</p>`; },
-  fragen: () => `<h2>Fragen</h2>${V.eig.length ? `<h3>Vorschläge aus der Runde</h3>${V.eig.map(e => `<div class="pan hell"><p>${esc(e.t)}</p><div class="row"><button class="small go" data-a="eig" data-v="${e.id}" data-ok="1">Freigeben</button><button class="small" data-a="eig" data-v="${e.id}">Ablehnen</button></div></div>`).join('')}` : ''}${V.eigOk ? `<p>${mz(V.eigOk, 'eigene Frage wartet', 'eigene Fragen warten')} im Stapel.</p>` : ''}${V.cfg.stufe === 4 ? `<p class="soft">${V.vorrat} Quatschfragen im Stapel. Themen gibt es bei „Nur lustig“ nicht.</p>` : `<h3>Themen</h3><p class="soft">${V.vorrat} Fragen passen zu eurer Auswahl. Tippe an, was wegbleiben soll.</p><div class="row">${Object.entries(THEMEN).map(([k, t]) => `<button class="small ${V.cfg.aus.includes(k) ? 'aus' : 'an'}" data-a="thema" data-v="${k}" aria-pressed="${!V.cfg.aus.includes(k)}">${t}</button>`).join('')}</div>`}${V.me ? '<h3>Selbst eine schreiben</h3><div><button data-a="d" data-v="eigen">Eigene Frage vorschlagen</button></div>' : ''}`,
+  fragen: () => `<h2>Fragen</h2>${V.eig.length ? `<h3>Vorschläge aus der Runde</h3>${V.eig.map(e => `<div class="pan hell"><p>${esc(e.t)}</p><div class="row"><button class="small go" data-a="eig" data-v="${e.id}" data-ok="1">Freigeben</button><button class="small" data-a="eig" data-v="${e.id}">Ablehnen</button></div></div>`).join('')}` : ''}${V.eigOk ? `<p>${mz(V.eigOk, 'eigene Frage wartet', 'eigene Fragen warten')} im Stapel.</p>` : ''}${V.cfg.stufe > 3 ? `<p class="soft">${V.vorrat} Fragen im Stapel. Bei „${STUFE[V.cfg.stufe][0]}“ gibt es keine Themenauswahl.</p>` : `<h3>Themen</h3><p class="soft">${V.vorrat} Fragen passen zu eurer Auswahl. Tippe an, was wegbleiben soll.</p><div class="row">${Object.entries(THEMEN).map(([k, t]) => `<button class="small ${V.cfg.aus.includes(k) ? 'aus' : 'an'}" data-a="thema" data-v="${k}" aria-pressed="${!V.cfg.aus.includes(k)}">${t}</button>`).join('')}</div>`}${V.me ? '<h3>Selbst eine schreiben</h3><div><button data-a="d" data-v="eigen">Eigene Frage vorschlagen</button></div>' : ''}`,
   ton: () => `<h2>Ton</h2><p class="soft">Am besten nur auf dem großen Bildschirm einschalten.</p><div class="row"><button class="${T.isOn() ? 'an' : 'go'}" data-a="mute">${T.isOn() ? 'Ton ist an' : 'Ton einschalten'}</button><button data-a="full">Vollbild</button></div><label>Musik<input type="range" id="vm" min="0" max="100" value="${T.vol.music * 100}"></label><label>Geräusche<input type="range" id="vf" min="0" max="100" value="${T.vol.fx * 100}"></label>`,
   menu: () => `<h2>Mehr</h2><div class="menu">${V.ph === 'vote' || V.ph === 'wahl' ? '<button data-a="hz" data-v="weg">Andere Frage ziehen</button>' : ''}${V.ph === 'vote' && V.P.some(p => p.ohne) ? '<button data-a="d" data-v="fuer">Für jemanden eintragen</button>' : ''}<button data-a="hz" data-v="undo">Einen Schritt zurück</button><button data-a="d" data-v="spiel">Spiel einstellen</button><button data-a="d" data-v="fragen">Fragen${V.eig.length ? ` (${V.eig.length} neu)` : ''}</button><button data-a="d" data-v="leute">Leute</button><button data-a="d" data-v="einladen">Einladen</button><button data-a="d" data-v="ton">Ton</button><button data-a="d" data-v="regeln">Regeln</button>${V.ph !== 'credits' ? `<button data-a="sicher" data-d="ende" data-v="">${ui.sure === 'ende' ? 'Wirklich zum Abspann?' : 'Schluss machen und Abspann zeigen'}</button>` : ''}<button class="leise" data-a="sicher" data-d="close" data-v="">${ui.sure === 'close' ? 'Wirklich alles löschen?' : 'Spiel beenden und alles löschen'}</button></div>`,
   einladen: () => `<h2>Einladen</h2><div class="einladung">${qr()}<div><p class="soft">Code</p><p class="code">${code}</p><button class="small" data-a="boardlink">Bildschirm in der Mitte</button></div></div>`,
@@ -229,6 +236,7 @@ function board(o) {
   if (V.ph === 'vote') { const f = V.P.filter(p => !p.da).length; put('buehne', `<div class="mitte"><p class="vor">${photo(P(V.ri))}<span>${nm(V.ri)} liest vor${V.q.eig ? '. Frage aus eurer Runde' : ''}</span></p><p class="gf">${esc(V.q.t)}</p><p class="fehlt">${warten(f)}</p></div>`); }
   if (V.ph === 'auf') { if (!da) put('buehne', `<div class="mitte"><p class="gf kl">${esc(V.q.t)}</p><p class="fehlt">Das Gericht zählt aus</p></div>`); else urteilstafel(); zaehlen(); }
   if (o && o.ph !== V.ph && V.ph === 'vote' || o && o.q?.id !== V.q?.id && V.ph === 'vote') T.glocke();
+  if (o?.res?.ge && V.res?.ge && da && Object.keys(V.res.ge).length > Object.keys(o.res.ge).length) Object.values(V.res.ge).at(-1) === 'ja' ? T.applaus(1.6) : T.ziege();
   if (o?.hits && V.hits && V.hits.length > o.hits.length && da) T.treffer();
   passe();
 }
@@ -238,18 +246,20 @@ function urteilstafel() {
   else if (r.frei) h = `<div class="mitte"><p class="gf kl">${esc(V.q.t)}</p><h2 class="gross2">Freispruch!</h2><p>Niemand bekam die Hälfte der Stimmen. Das Gericht ist enttäuscht.</p></div>`;
   else { const viele = r.win.length > 1, w = r.win[0]; h = `<div class="spruch"><div class="steckbrief ${viele ? 'viele' : ''}">${r.win.slice(0, 4).map(i => photo(P(i), 'ph')).join('')}</div><div class="akte"><p class="gf mini">${esc(V.q.t)}</p><p class="stempel ${ui.st === V.rd ? '' : 'knall'}">Schuldig!</p><h2>${und(r.win.map(nm))}</h2>${delikt()}<p class="soft">${r.top === r.n && r.n > 2 ? `Einstimmig mit ${r.n} Stimmen` : `${r.top} von ${mz(r.n, 'Stimme', 'Stimmen')}`}</p>${r.strafe ? `<p class="strafe"><b>Strafe:</b> ${esc(r.strafe)}</p>` : ''}</div></div>`; }
   const hits = V.hits.slice(-2).map(([a, b]) => `<span class="treffer">${nm(a)} hat ${nm(b)} enttarnt</span>`).join(''), sg = V.sieger.length && !r.stich ? `<span class="sieg">${und(V.sieger.map(nm))} ${V.sieger.length > 1 ? 'haben' : 'hat'} ${V.ziel} ${V.cfg.mode === 'karten' ? 'Karten' : 'Punkte'} und gewinnt</span>`.replace(/(haben .*) gewinnt/, '$1 gewinnen') : '';
-  const nach = r.win.length && !hits && !sg ? `<span class="nach">${r.nach.replaceAll('{n}', und(r.win.map(nm)))}</span>` : '', off_ = V.offen ? `<span class="off">${Object.entries(V.offen).map(([a, b]) => `${nm(a)} für ${nm(b)}`).join(', ')}</span>` : '';
-  put('buehne', `<div class="voll">${h}<div class="unten">${sg}${hits}${nach}${off_}</div></div>`); if (r.win.length) ui.st = V.rd;
+  const ge = r.ge && r.win.length ? r.win.map(i => r.ge[i] ? `<span class="antwort ${r.ge[i]}">${GEST[r.ge[i]](nm(i))}</span>` : '').join('') || (sg ? '' : `<span class="nach">${und(r.win.map(nm))}, stimmt das?</span>`) : '';
+  const nach = !ge && r.win.length && !hits && !sg ? `<span class="nach">${r.nach.replaceAll('{n}', und(r.win.map(nm)))}</span>` : '', off_ = V.offen ? `<span class="off">${Object.entries(V.offen).map(([a, b]) => `${nm(a)} für ${nm(b)}`).join(', ')}</span>` : '';
+  put('buehne', `<div class="voll">${h}<div class="unten">${ge}${sg}${hits}${nach}${off_}</div></div>`); if (r.win.length) ui.st = V.rd;
 }
 // Deckt die Stimmen einzeln auf. Rechnet nach der Uhr, damit auch ein neu geladener Bildschirm richtig einsteigt
 function zaehlen() {
-  clearTimeout(zaehlen.t); const r = V?.res; if (!r || V.ph !== 'auf' || !document.getElementById('bank')) return; const g = gap(r.n), t = now() - r.at, i = Math.max(0, Math.min(r.n, Math.floor((t - 1600) / g) + 1)), k = V.rd + '-' + r.at;
-  if (ui.zk !== k) { ui.zk = k; ui.zi = i; ui.ziel = false; if (i < r.n) T.wirbel((r.ende - now()) / 1000 - 1.6); }
+  clearTimeout(zaehlen.t); const r = V?.res; // now() >= ende: übersprungen oder fertig, dann alles zeigen
+  if (!r || V.ph !== 'auf' || !document.getElementById('bank')) return; const g = gap(r.n), t = now() - r.at, i = now() >= r.ende ? r.n : Math.max(0, Math.min(r.n, Math.floor((t - VOR) / g) + 1)), k = V.rd + '-' + r.at;
+  if (ui.zk !== k) { ui.zk = k; ui.zi = i; ui.ziel = false; if (i < r.n) T.wirbel(Math.max(.3, (r.ende - now()) / 1000 - .9)); }
   const c = {}; r.ord.slice(0, i).forEach(x => c[x] = (c[x] || 0) + 1); const mx = Math.max(1, ...Object.values(c));
   document.querySelectorAll('#bank .sitz').forEach(e => { const x = c[e.dataset.id] || 0, s = e.querySelector('.st'); if (s.textContent !== String(x || '')) s.textContent = x || ''; e.classList.toggle('null', !x && i > 0); e.style.setProperty('--h', x / mx); if (i > ui.zi && r.ord[i - 1] === e.dataset.id) { e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); } });
   if (i > ui.zi) { ui.zi = i; T.stimme(c[r.ord[i - 1]]); }
   if (now() >= r.ende) { if (!ui.ziel) { ui.ziel = true; if (now() - r.ende < 2500) { if (r.stich) T.ziege(); else { T.hammer(); T.gong(); if (r.frei) T.ziege(); } } } if (ui.stw !== r.win.join() && ui.stk === k && r.win.length) T.hammer(); ui.stk = k; ui.stw = r.win.join(); return; }
-  zaehlen.t = setTimeout(zaehlen, Math.max(30, i < r.n ? 1600 + i * g - (now() - r.at) + 10 : r.ende - now() + 40));
+  zaehlen.t = setTimeout(zaehlen, Math.max(30, i < r.n ? VOR + i * g - (now() - r.at) + 10 : r.ende - now() + 40));
 }
 // Passt der Inhalt nicht, wird die Schrift kleiner, bis alles ohne Scrollen sichtbar ist
 function passe() {
@@ -310,7 +320,7 @@ const A = {
   claim: (v, e) => host('claim', { id: v, ok: !!e.dataset.ok }), eig: (v, e) => host('eig', { id: v, ok: !!e.dataset.ok }),
   vote: async v => { if (await act('vote', { t: v })) { ui.aendern = false; render(V); } }, aendern: () => { ui.aendern = true; render(V); }, sure: v => { ui.sure = v || null; render(V); }, weg: () => { ui.sure = null; act('weg', { q: V.q.id }); },
   wahl: v => V.ri === V.me?.id ? act('wahl', { id: v }) : host('for', { id: V.ri, was: 'wahl', fid: v }), stich: v => V.ri === V.me?.id ? act('stich', { t: v }) : host('stich', { t: v }),
-  raten: async v => { const n = V.me.g.hit.length, nameV = P(v).n; if (await act('raten', { t: v })) toast(V.me.g?.hit.length > n ? `Treffer! ${nameV} muss es zugeben.` : `${nameV} war es nicht.`); }, genug: () => act('genug'),
+  gest: (v, e) => e.dataset.p ? host('for', { id: e.dataset.p, was: 'gest', w: v, rd: V.rd }) : act('gest', { w: v }), raten: async v => { const n = V.me.g.hit.length, nameV = P(v).n; if (await act('raten', { t: v })) toast(V.me.g?.hit.length > n ? `Treffer! ${nameV} muss es zugeben.` : `${nameV} war es nicht.`); }, genug: () => act('genug'),
   eigen: async () => { const t = val('eig'); if (await send({ a: 'act', do: 'eigen', t })) { $('#eig').value = ''; dlg.close(); toast('Eingereicht. Danke für die Vorlage.'); } },
   fotofuer: v => kamera(false, v), ohne: async () => { const n = val('oname'); if (await host('ohne', { name: n })) { const e = $('#oname'); if (e) e.value = ''; } },
   sicher: async (v, e) => { const d = e.dataset.d, k = d + v; if (ui.sure !== k) { ui.sure = k; return render(V); } ui.sure = null; if (['ende', 'close'].includes(d)) { ui.d = null; dlg.close(); } await host(d, { id: v }); },
@@ -321,7 +331,7 @@ const A = {
   schau: () => { ui.schau = true; T.start(); render(V); }, dzub: () => dlg.close()
 };
 function tonDlg() { dlg.innerHTML = `<div>${D.ton()}</div><div class="dfuss"><button class="go" data-a="dzub">Fertig</button></div>`; if (!dlg.open) dlg.showModal(); dlg.addEventListener('close', () => { dlg.innerHTML = ''; }, { once: true }); }
-const klick = e => { const b = e.target.closest('[data-a]'); if (!b) { if (cred && e.type === 'click' && e.target.closest('#buehne') && cred.i < cred.S.length) cred.show(); return; } if (b.disabled) return; if ((b.type === 'checkbox') !== (e.type === 'change')) return; A[b.dataset.a]?.(b.dataset.v, b); };
+const klick = e => { const b = e.target.closest('[data-a]'); if (!b) { if (role === 'board' && e.type === 'click' && V?.ph === 'auf' && !aufgedeckt() && e.target.closest('#tafel')) { api({ a: 'sofort' }).then(() => sync(true)).catch(() => {}); return; } if (cred && e.type === 'click' && e.target.closest('#buehne') && cred.i < cred.S.length) cred.show(); return; } if (b.disabled) return; if ((b.type === 'checkbox') !== (e.type === 'change')) return; A[b.dataset.a]?.(b.dataset.v, b); };
 document.addEventListener('click', klick); document.addEventListener('change', klick);
 document.addEventListener('input', e => { if (e.target.id === 'vm') { T.vol.music = e.target.value / 100; T.level(); } if (e.target.id === 'vf') { T.vol.fx = e.target.value / 100; T.level(); } if (e.target.id === 'name') ui.name = e.target.value; });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'code') A.joincode(); if (e.key === 'Enter' && e.target.id === 'name') enter(); });

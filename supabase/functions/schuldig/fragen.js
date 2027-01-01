@@ -1,5 +1,3 @@
-// Alle Fragen. Eine Zeile: Stufe | Thema | Frage | Tatbestand (steht im Urteil hinter „Schuldig:“)
-// Stufe 1 = harmlos, 2 = frech, 3 = ab 18, 4 = nur lustig (Thema w). Eigene Zeilen könnt ihr einfach dazuschreiben.
 export const THEMEN = { a: 'Alltag', c: 'Charakter', e: 'Essen', h: 'Handy und Technik', g: 'Arbeit und Geld', r: 'Reisen', p: 'Party und Alkohol', l: 'Liebe und Flirten', k: 'Körper und Peinliches' };
 const ROH = `
 1|a|Wer findet das Auto im Parkhaus erst nach Einbruch der Dunkelheit?|Planloses Kreisen auf Ebene 3
@@ -182,20 +180,16 @@ const ROH = `
 3|a|Wer öffnet dem Paketboten in einem Zustand, den er nie vergisst?|Verblüffung eines Zustellers im Bademantel
 3|a|Wer hat die dünnsten Wände und das lauteste Liebesleben?|Unfreiwillige Hörspiele für das ganze Haus
 3|a|Wer trägt heute mit der größten Wahrscheinlichkeit keine Unterwäsche?|Fehlender Unterbau
-3|a|Wer hat sich schon im Auto umgezogen und Publikum bekommen?|Umkleide mit Panoramafenster
 3|c|Wer kann bei keinem Satz mit „Stange“ ernst bleiben?|Kopfkino ohne Altersfreigabe
 3|c|Wer tut ganz brav und hat die schmutzigste Fantasie?|Unschuldsmiene mit doppeltem Boden
 3|c|Wer wird bei schmutzigen Witzen rot und erzählt dann den schlimmsten?|Erröten zur Tarnung
 3|c|Wer würde sich für Geld nackt malen lassen und dann über die Pose streiten?|Aktmodell mit Mitspracherecht
 3|c|Wer würde im FKK-Urlaub nach zehn Minuten den Vorsitz übernehmen?|Vereinsmeierei ohne Hose
 3|c|Wer macht aus jedem Gemüse einen schmutzigen Witz?|Rufschädigung einer Zucchini
-3|c|Wer erzählt im Großraumbüro zu viel vom Wochenende?|Unverlangte Einblicke vor der Kaffeemaschine
 3|c|Wer würde einen erotischen Roman schreiben, in dem hauptsächlich gegrillt wird?|Erotik mit zu viel Holzkohle
 3|e|Wer hat Schlagsahne schon zweckentfremdet?|Sahne ohne Kuchen
 3|e|Wer hat schon einmal nackt gekocht und es beim Speck bereut?|Speckbraten ohne Schutzkleidung
-3|e|Wer findet Essen am Ende doch besser als Sex?|Leidenschaft für eine Käseplatte
 3|e|Wer unterbricht das Liebesspiel, weil die Pizza da ist?|Abbruch zugunsten einer Salamipizza
-3|e|Wer hält Austern für ein Aphrodisiakum und schläft danach sofort ein?|Wirkungsloser Verzehr von Meeresfrüchten
 3|h|Wer hat schon einmal ein freizügiges Foto an die falsche Person geschickt?|Aktversand an die Hausverwaltung
 3|h|Wer löscht den Suchverlauf, bevor jemand ans Handy darf?|Nächtliche Aktenvernichtung
 3|h|Wer hätte das schlimmste Dating-Profil mit Fisch in der Hand?|Brautschau mit Karpfen
@@ -207,7 +201,6 @@ const ROH = `
 3|g|Wer würde für eine Million einen Tag lang nackt Pakete ausliefern?|Zustellung ohne Verpackung
 3|g|Wer hätte als Stripper den lustigsten Auftritt?|Entkleidung mit Lachgarantie
 3|g|Wer würde auf der Weihnachtsfeier im Kopierraum erwischt werden?|Missbrauch eines Kopierers für Hinterteile
-3|g|Wer gibt für Reizwäsche mehr aus als für Winterreifen?|Falsche Prioritäten bei Glätte
 3|r|Wer hatte schon Sex im Zelt und hielt es für schalldicht?|Beschallung eines Campingplatzes
 3|r|Wer springt nachts nackt in den See und findet danach die Kleidung nicht?|Verlust sämtlicher Textilien am Ufer
 3|r|Wer würde im Hotel den Zimmerservice in einem ungünstigen Moment hereinrufen?|Herein! zur falschen Zeit
@@ -221,7 +214,6 @@ const ROH = `
 3|p|Wer tanzt nach drei Gläsern an allem, was senkrecht steht?|Belästigung einer Stehlampe
 3|p|Wer schlägt als Erstes Strip-Poker vor, ohne Poker zu können?|Entblößung mangels Regelkenntnis
 3|p|Wer bringt vom Junggesellenabschied eine Tätowierung mit Schreibfehler mit?|Rechtschreibfehler unter der Haut
-3|p|Wer hatte schon einen Filmriss und lässt sich bis heute nicht erzählen, was war?|Lückenhafte Aktenlage
 3|p|Wer küsst um Mitternacht die nächstbeste Person?|Feuerwerk ohne Mindestabstand
 3|l|Wer hatte das peinlichste erste Mal und lacht heute darüber?|Uraufführung mit Regiefehlern
 3|l|Wer ruft im Bett einen falschen Namen und versucht, daraus ein Lied zu machen?|Namensverwechslung mit Gesangseinlage
@@ -229,20 +221,14 @@ const ROH = `
 3|l|Wer redet beim Sex am meisten?|Live-Kommentar ohne Sendelizenz
 3|l|Wer kauft Handschellen aus Plüsch und verliert sofort den Schlüssel?|Selbstverschuldete Untersuchungshaft in Plüsch
 3|l|Wer bekommt beim Vorspiel einen Lachanfall?|Lachen an unpassender Stelle
-3|l|Wer hat die meisten Körbe bekommen und die beste Laune behalten?|Aufbau einer Korbsammlung
 3|l|Wer hatte schon einmal etwas mit jemandem, dessen Namen er oder sie nicht mehr weiß?|Vernehmung ohne Aufnahme der Personalien
-3|l|Wer würde für eine heiße Nacht quer durch Deutschland fahren?|Fernverkehr aus niederen Trieben
 3|l|Wer macht nach dem Sex als Erstes den Kühlschrank auf?|Fluchtweg über die Küche
 3|l|Wer bewertet hinterher mit Haltungsnoten?|Punktrichterei auf der Bettkante
 3|l|Wer hätte die verrückteste Sammlung an Spielzeug für Erwachsene?|Lagerhaltung batteriebetriebener Güter
 3|l|Wer würde im Swingerclub nur am Buffet stehen?|Besuch eines Swingerclubs wegen der Frikadellen
-3|l|Wer hatte Sex am ungewöhnlichsten Ort?|Zweckentfremdung einer Umkleidekabine
 3|l|Wer behält dabei die Socken an?|Beischlaf in Tennissocken
 3|l|Wer probiert eine neue Stellung aus und braucht danach Physiotherapie?|Akrobatik ohne Aufwärmen
 3|k|Wer hat sich schon einmal an einer Stelle rasiert und es drei Tage bereut?|Rasur mit Reuefolge
-3|k|Wer hat ein Tattoo an einer Stelle, die hier keiner kennt?|Verschweigen einer Körperverzierung
-3|k|Wer hat die knackigste Rückansicht und weiß es auch?|Führen eines auffälligen Hinterteils
-3|k|Wer schaut im Spiegel nackt auf sich und nickt anerkennend?|Selbstbewunderung ohne Hose
 3|k|Wer hat schon einmal beim Pupsen zu viel riskiert?|Riskantes Manöver mit Folgekosten
 3|k|Wer reißt bei der engen Hose zuerst die Naht auf?|Materialermüdung am Gesäß
 3|k|Wer hat schon in der Sauna geguckt und so getan, als wäre da eine Uhr?|Zeitansage an unpassender Körperstelle
@@ -326,6 +312,144 @@ const ROH = `
 4|w|Wer würde ein Fass aufmachen, obwohl nur nach einem Glas Wasser gefragt wurde?|Fassöffnung ohne Notwendigkeit
 4|w|Wer würde auf dem Karussell seekrank werden, bevor es losfährt?|Vorauseilender Drehschwindel
 4|w|Wer würde den Osterhasen wegen unerlaubten Betretens des Gartens anzeigen?|Anzeige gegen einen Saisonarbeiter
-4|w|Wer würde einen Kopfstand machen und von dort aus eine Pizza bestellen?|Bestellung mit Blut im Kopf`;
+4|w|Wer würde einen Kopfstand machen und von dort aus eine Pizza bestellen?|Bestellung mit Blut im Kopf
+4|w|Wer würde beim Armdrücken gegen ein Eichhörnchen schummeln?|Unsportlichkeit gegenüber Kleinsäugern
+4|w|Wer würde von einer Entenfamilie adoptiert werden und das erst im Herbst merken?|Mitflug nach Süden ohne Ticket
+4|w|Wer würde in einer Schlägerei mit einem Schwan die Polizei rufen und dann selbst verwarnt werden?|Provokation eines Schwans
+4|w|Wer würde einem Waschbären die Wohnung zeigen und einen Mietvertrag unterschreiben lassen?|Untervermietung an Maskierte
+4|w|Wer würde sich mit einem Hahn um die Weckzeit streiten und verlieren?|Tarifkonflikt im Morgengrauen
+4|w|Wer würde eine Ziege zum Scheidungsanwalt schicken?|Mandat für ein Nutztier
+4|w|Wer würde beim Kuhschubsen von der Kuh geschubst werden?|Niederlage im Erstkontakt
+4|w|Wer würde ein Kamel rückwärts einparken?|Wüstenmanöver ohne Rückspiegel
+4|w|Wer würde von einem Igel ausgeraubt werden und ihm noch Trinkgeld geben?|Entgegenkommen gegenüber Stachelträgern
+4|w|Wer würde einen Wal anschreien, weil er zu laut ist?|Ruhestörung unter Wasser mit umgekehrter Schuldfrage
+4|w|Wer würde in einem Streichelzoo gebissen werden, und zwar von der Kassiererin?|Distanzlosigkeit am Einlass
+4|w|Wer würde einen Bienenschwarm mit einem Föhn beruhigen wollen?|Friedensmission mit 2000 Watt
+4|w|Wer würde sich als Baum verkleiden und dann einem Hund begegnen?|Tarnung mit feuchtem Ausgang
+4|w|Wer würde im Duell um zwölf Uhr mittags zuerst zu Mittag essen?|Verspätung zum eigenen Showdown
+4|w|Wer würde einen Truthahn als Blindenhund ausbilden?|Fehlbesetzung im Gefieder
+4|w|Wer würde bei einer Verfolgungsjagd auf einem Aufsitzmäher fliehen?|Flucht mit 6 km/h
+4|w|Wer würde beim Bäcker versehentlich eine Geiselnahme auslösen, nur wegen der Aussprache von „Croissant“?|Missverständnis mit Buttergebäck
+4|w|Wer würde mit einem Huhn Schach spielen und die Figuren ausgehen lassen?|Partieabbruch durch Aufpicken
+4|w|Wer würde sich von einer Möwe Lebensratschläge geben lassen?|Beratung durch Pommesdiebin
+4|w|Wer würde auf Außerirdische so lange einreden, dass sie ohne ihn oder sie wieder abfliegen?|Zermürbung fremder Zivilisationen
+4|w|Wer würde gegen eine Drehtür boxen und nach Punkten verlieren?|Kampfgericht mit Schwung
+4|w|Wer würde einem Löwen erklären, dass er auf Hafermilch umsteigen sollte?|Ernährungsberatung in Lebensgefahr
+4|w|Wer würde einen Esel überholen wollen und Gegenverkehr verursachen?|Riskantes Manöver im Schritttempo
+4|w|Wer würde beim Staffellauf den Stab gegen ein Baguette tauschen und gewinnen?|Zieleinlauf mit Krümelspur
+4|w|Wer würde mit einer Kartoffelkanone aus Versehen den eigenen Hut treffen?|Eigenbeschuss mit Beilage
+4|w|Wer würde ein Nashorn kitzeln, nur um etwas zu beweisen?|Beweisführung auf eigene Gefahr
+4|w|Wer würde bei einem Kampf gegen einen Liegestuhl drei Finger und die Würde verlieren?|Unterlegenheit gegenüber Strandmöbeln
+4|w|Wer würde einen Papagei verklagen, weil er die Wahrheit gesagt hat?|Maulkorbantrag gegen Federvieh
+4|w|Wer würde mit einem Lama ein Wettspucken beginnen?|Herausforderung eines Profis
+4|w|Wer würde im Kampf gegen ein Spannbettlaken um Hilfe rufen?|Einwicklung bei vollem Bewusstsein
+5|s|Wer hat schon mal das große Geschäft im Meer erledigt?|Einleitung ohne Genehmigung in internationale Gewässer
+5|s|Wer hat als Erwachsener schon mal ins Schwimmbecken gepullert?|Heimliche Erhöhung der Wassertemperatur
+5|s|Wer hat schon mal unter der Dusche gepinkelt und hält das für Umweltschutz?|Wassersparen mit Eigenanteil
+5|s|Wem ist schon mal ein Pups entwischt, der keiner war?|Fehleinschätzung mit Wäschefolge
+5|s|Wer hat am ehesten schon mal eine fremde Toilette verstopft und ist still gegangen?|Flucht vom Tatort ohne Spülung
+5|s|Wer ist schon mal zu einem fremden Auto gegangen und eingestiegen?|Platznahme neben einem Unbekannten
+5|s|Wer hat schon mal jemanden umarmt, den er verwechselt hat?|Zuneigung an falscher Adresse
+5|s|Wer hat schon mal so getan, als würde er telefonieren, um nicht reden zu müssen?|Scheingespräch mit der eigenen Hand
+5|s|Wer hat schon mal ein Geschenk an die Person zurückverschenkt, von der es kam?|Rücksendung ohne Absicht
+5|s|Wem ist am ehesten schon mal vor Publikum die Hose gerissen?|Öffnung an unvorhergesehener Stelle
+5|s|Wer hat schon mal eine Nachricht über jemanden genau an diese Person geschickt?|Lästerpost mit Direktzustellung
+5|s|Wer ist schon mal gegen eine Glastür gelaufen und hat dann so getan, als wäre nichts?|Stirnabdruck in Kopfhöhe
+5|s|Wer hat schon mal den ganzen Tag ein Kleidungsstück falsch herum getragen?|Etikettenschau am Hals
+5|s|Wer hat schon mal Hunde- oder Katzenfutter probiert?|Testessen aus dem falschen Napf
+5|s|Wer hat am ehesten schon mal etwas vom Boden gegessen und laut bis fünf gezählt?|Auslegung der Fünf-Sekunden-Regel zu eigenen Gunsten
+5|s|Wer ist schon mal im Kino eingeschlafen und von seinem eigenen Schnarchen aufgewacht?|Selbstweckung in Reihe sieben
+5|s|Wer hat schon mal aus Versehen „Mama“ zur Lehrerin oder zum Chef gesagt?|Spontane Adoption am Arbeitsplatz
+5|s|Wem ist schon mal beim Lachen Getränk aus der Nase gekommen?|Limonadenaustritt über den Dienstweg
+5|s|Wer hat schon mal in einen Busch gepinkelt und dann gemerkt, dass dort jemand sitzt?|Bewässerung mit Zeugen
+5|s|Wer hat am ehesten schon mal bei einer Beerdigung oder Hochzeit einen Lachanfall bekommen?|Heiterkeit am falschen Programmpunkt
+5|s|Wer hat schon mal auf Mallorca etwas gekauft, das jetzt im Keller versteckt wird?|Lagerung eines Strohesels
+5|s|Wer hat schon mal den Namen der Person vergessen, mit der er gerade spricht?|Gespräch mit „Na, du!“
+5|s|Wer hat schon mal einen Mitarbeiter im Laden etwas gefragt, der nur ein Kunde war?|Zwangseinstellung eines Kunden
+5|s|Wer saß schon mal ohne Papier auf dem Klo fest und hat improvisiert?|Notlösung mit Kassenbon
+5|s|Wer hat am ehesten schon mal ein Loch in der Socke mit Filzstift auf der Haut übermalt?|Kunst am Zeh
+5|s|Wer hat schon mal eine Unterhose vier Tage getragen, zwei davon auf links?|Nachhaltigkeit am falschen Ende
+5|s|Wer hat schon mal laut gepupst und einen Stuhl verschoben, um das Geräusch nachzumachen?|Beweisfälschung mit Möbelstück
+5|s|Wer hat schon mal versehentlich die falsche Haustür aufschließen wollen und sich über den Schlüssel beschwert?|Belagerung der Nachbarwohnung
+5|s|Wer hat schon mal Shampoo gegessen, Seife probiert oder Parfüm getrunken?|Kosmetik zum Innerlichen
+5|s|Wem ist am ehesten schon mal eine Möwe ans Essen gegangen?|Kampflose Übergabe eines Fischbrötchens
+5|s|Wer hat schon mal im Supermarkt einen fremden Einkaufswagen mitgenommen und erst an der Kasse gestaunt?|Entführung fremder Gurken
+5|s|Wer hat schon mal beim Vorstellungsgespräch etwas völlig Dummes gesagt?|Selbstbelastung im Bewerbungsverfahren
+5|s|Wer hat schon mal ein Selfie aus Versehen mitten im Nasebohren verschickt?|Archäologie mit Bildnachweis
+5|s|Wer ist schon mal vom Fahrrad gefallen, während es stand?|Sturz ohne Fahrtbeginn
+5|s|Wer ist am ehesten schon mal nackt ausgesperrt gewesen?|Aufenthalt im Treppenhaus ohne Textilien
+5|s|Wer hat schon mal einen Wecker so gehasst, dass er durchs Zimmer flog?|Flugversuch mit Schlummertaste
+5|s|Wer hat schon mal zurückgewunken, obwohl die Person ein Taxi rief?|Grußannahme statt Taxi
+5|s|Wer hat schon mal in der Sauna etwas gemacht, das niemand gehört haben sollte?|Aufguss ohne Kelle
+5|s|Wer hat schon mal eine Wespe im Mund gehabt?|Unfreiwillige Beherbergung eines Insekts
+5|s|Wer hat am ehesten schon mal ein Tier überfreundlich begrüßt und den Besitzer ignoriert?|Smalltalk nur mit dem Dackel
+5|s|Wer hat schon mal eine Ausrede benutzt, in der eine erfundene Oma vorkommt?|Mehrfacher Gebrauch einer Großmutter
+5|s|Wer hat schon mal Zahnpasta mit einer anderen Tube verwechselt?|Zähneputzen mit Fußcreme
+5|s|Wer hat schon mal beim Yoga oder Sport laut einen fahren lassen?|Entspannung mit Begleitton
+5|s|Wer hat schon mal das Handy ins Klo fallen lassen und wieder herausgeholt?|Tauchgang im Porzellanbecken
+5|s|Wer ist am ehesten schon mal mit Klopapier am Schuh durch ein Restaurant gelaufen?|Festliche Schleppe aus dreilagigem Papier
+5|s|Wer hat schon mal beim Flirten etwas zwischen den Zähnen gehabt, und zwar Petersilie?|Lächeln mit Beilage
+5|s|Wer hat schon mal den falschen Zug genommen und es erst in einer anderen Stadt gemerkt?|Städtereise wider Willen
+5|s|Wer hat schon mal in eine Umkleidekabine geschaut, die nicht leer war?|Blickkontakt in der Unterwäscheabteilung
+5|s|Wer hat schon mal etwas im Internet bestellt, das in Wirklichkeit winzig war?|Kauf eines Sofas in Puppengröße
+5|s|Wer hat am ehesten schon mal behauptet, ein Buch gelesen zu haben, und dann darüber diskutiert?|Literaturkritik ohne Lektüre
+5|s|Wer hat schon mal nachts Angst vor dem eigenen Bademantel gehabt?|Notwehr gegen Frottee
+5|s|Wer hat schon mal im falschen Hotelzimmer gestanden?|Zimmerservice wider Willen
+5|s|Wer hat schon mal mit vollem Mund geniest?|Flächendeckende Verteilung eines Mittagessens
+5|s|Wem hat schon mal ein Vogel auf den Kopf gemacht, kurz vor einem wichtigen Termin?|Glücksbringer in flüssiger Form
+5|s|Wer hat am ehesten schon mal einen ganzen Kuchen allein gegessen und die Form versteckt?|Beseitigung einer Springform
+5|s|Wer hat schon mal eine Sprachnachricht mit peinlichem Selbstgespräch verschickt?|Veröffentlichung des inneren Monologs
+5|s|Wer hat schon mal den Bauch eingezogen und dadurch die Hose verloren?|Hosenverlust durch Eitelkeit
+5|s|Wer hat schon mal im Meer die Badehose oder das Bikinioberteil verloren?|Textilspende an den Ozean
+5|s|Wer hat schon mal eine Rolltreppe zum Stillstand gebracht?|Notbremsung mit Einkaufstüte
+5|s|Wer hat am ehesten schon mal im Schlaf so laut geredet, dass jemand geantwortet hat?|Verhör im Halbschlaf
+5|s|Wer hat schon mal in der Öffentlichkeit laut mitgesungen und den Kopfhörer vergessen?|Gratiskonzert in der Straßenbahn
+5|s|Wer hat schon mal das Auto als gestohlen gemeldet, das nur woanders stand?|Großfahndung nach eigenem Versagen
+5|s|Wer hat schon mal beim Arzt „Ihnen auch“ geantwortet, als „Gute Besserung“ kam?|Gegendiagnose an der Anmeldung
+5|s|Wer hat schon mal eine Chilischote angefasst und sich danach an der falschen Stelle gekratzt?|Brandstiftung am eigenen Körper
+5|s|Wer hat am ehesten schon mal ein Haar im Essen gefunden, das das eigene war, und sich beschwert?|Reklamation in eigener Sache
+5|s|Wer hat schon mal beim Zelten nachts nicht weit genug vom Zelt entfernt gepinkelt?|Wassergraben um die eigene Burg
+5|s|Wer hat schon mal auf einer Party das Bad zu lange blockiert und danach ein Streichholz gesucht?|Lüftungsbedarf der Stufe drei
+5|s|Wer ist schon mal in einen Brunnen oder Teich gefallen?|Bad in Straßenkleidung
+5|s|Wer hat schon mal eine Kontaktlinse, einen Zahn oder ein Piercing verschluckt?|Zwischenlagerung von Wertgegenständen
+5|s|Wer hat am ehesten schon mal seine Haare gefärbt und danach drei Tage das Haus nicht verlassen?|Farbunfall mit Hausarrest
+5|s|Wer hat schon mal den Feueralarm beim Kochen ausgelöst?|Küchenbelüftung durch die Feuerwehr
+5|s|Wer hat schon mal einen Liebesbrief geschrieben, der vor anderen vorgelesen wurde?|Öffentliche Lesung wider Willen
+5|s|Wer hat schon mal im Restaurant den Stuhl verfehlt?|Platznahme neben dem Platz
+5|s|Wer hat schon mal irgendwo geklingelt und ist dann weggerannt, und zwar als Erwachsener?|Klingelstreich nach Ablauf der Altersgrenze
+5|s|Wer hat am ehesten schon mal versucht, eine Schaufensterpuppe nach dem Weg zu fragen?|Auskunftsersuchen an Kunststoff
+5|s|Wer hat schon mal die Zahnbürste von jemand anderem benutzt und nichts gesagt?|Stille Teilhaberschaft an einer Zahnbürste
+5|s|Wer hat schon mal in der Videokonferenz vergessen, dass die Kamera an war?|Livesendung aus der Jogginghose
+5|s|Wer hat schon mal ein Gespräch in der Nachbarkabine auf dem Klo für eine Unterhaltung mit sich gehalten?|Mitreden durch die Trennwand
+5|s|Wer hat schon mal den Hund, das Fahrrad oder den ganzen Einkauf vor einem Laden vergessen?|Rückkehr mit Schweißperlen
+5|s|Wer ist am ehesten schon mal beim Blutabnehmen umgekippt, bevor die Nadel da war?|Vorzeitige Bodenlage
+5|s|Wer hat schon mal auf einem fremden Foto im Hintergrund etwas sehr Peinliches gemacht?|Nebenrolle mit Nachwirkung
+5|s|Wer hat schon mal bei Regen die Autofenster offen gelassen und dann auf einer Tüte sitzend gearbeitet?|Feuchter Dienstantritt
+5|s|Wer hat schon mal beim Kacken so lange am Handy gesessen, dass die Beine eingeschlafen sind?|Lähmung im Dienst
+5|s|Wer hat schon mal eine Woche lang ein Preisschild an der Kleidung getragen?|Verkaufsangebot der eigenen Person
+3|l|Wer würde beim Strippen in der Hose hängen bleiben und dabei die Torte umreißen?|Entkleidung mit Kollateralschaden
+3|l|Wer würde ein Aktfoto machen und im Hintergrund wäre die Schwiegermutter?|Familienporträt ohne Absprache
+3|l|Wer würde beim Sex vom eigenen Hund beobachtet werden und sich entschuldigen?|Höflichkeit gegenüber Zeugen auf vier Pfoten
+3|l|Wer würde im Swingerclub zuerst die Hausordnung korrigieren?|Lektorat im Lendenschurz
+3|l|Wer würde sich beim Dirty Talk in der Grammatik verlieren?|Erotik mit Konjunktivfehler
+3|l|Wer würde beim Nacktbaden von einem Schwan verfolgt werden?|Flucht ohne Textil und ohne Würde
+3|l|Wer würde eine Gans erschrecken, weil er oder sie nackt aus der Sauna stürmt?|Verstörung von Geflügel
+3|l|Wer würde beim Rollenspiel so sehr in der Rolle bleiben, dass am Ende wirklich die Heizung repariert ist?|Handwerksleistung ohne Rechnung
+3|l|Wer würde im Bett „Wie viel Uhr ist es?“ fragen, und zwar mittendrin?|Zeitnahme während der Veranstaltung
+3|l|Wer würde sich mit Handschellen ans Bett fesseln und dann den Paketboten um Hilfe bitten?|Paketannahme unter erschwerten Bedingungen
+3|l|Wer würde sexy Dessous verkehrt herum anziehen und trotzdem gewinnen?|Triumph auf links
+3|l|Wer würde beim ersten Mal mit jemandem das Bett zum Einsturz bringen?|Statikversagen unter Belastung
+3|l|Wer würde ein Kondom auspacken und erst die Anleitung vorlesen?|Lesung mit Gebrauchshinweis
+3|l|Wer würde eine erotische Massage geben, nach der man zum Orthopäden muss?|Entspannung mit Überweisung
+3|l|Wer würde beim Telefonsex eine Bestellung für Gyros aufgeben?|Verwechslung zweier Hotlines
+3|l|Wer würde am FKK-Strand nach der Kleiderordnung fragen?|Formfrage in Abwesenheit von Stoff
+3|l|Wer würde beim Knutschen Schluckauf bekommen?|Rhythmusstörung beim Mundkontakt
+3|l|Wer würde einen Sexratgeber im Büro ausdrucken, und zwar auf A3?|Großformatige Weiterbildung
+3|l|Wer würde im Bett nach Applaus fragen?|Zugabewunsch ohne Publikum
+3|l|Wer würde im Erotikshop an der Kasse die eigene Tante treffen?|Familientreffen zwischen Plüsch und Latex
+3|l|Wer hat schon mal beim Sex einen Krampf bekommen und trotzdem weitergemacht?|Heldentum mit Wadenkrampf
+3|l|Wer hat schon mal jemanden mit nach Hause genommen und morgens den Namen auf der Post nachgesehen?|Ermittlungen am Briefkasten
+3|l|Wer hat schon mal beim Rummachen laut gepupst und es auf das Bett geschoben?|Falschaussage gegen eine Matratze
+3|l|Wer wurde als Erwachsener schon mal im ungünstigsten Moment von den Eltern erwischt?|Festnahme auf frischer Tat durch Erziehungsberechtigte`;
 export const fid = t => { let h = 5381; for (const c of t) h = (h * 33 ^ c.codePointAt(0)) >>> 0; return h.toString(36); };
 export const FRAGEN = ROH.trim().split('\n').map(z => { const [s, k, t, d] = z.split('|'); return { s: +s, k, t, d, id: fid(t) }; });

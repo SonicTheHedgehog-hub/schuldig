@@ -1,5 +1,4 @@
-// Verarbeitet jede Anfrage. db ist die Datenbank (auf dem Server Supabase, im Test ein Speicher). Jedes Gerät weist sich mit einem geheimen Schlüssel (tok) aus.
-import { newGame, join, claim, playerAct, hostAct, lauf, view, gast } from './engine.js';
+import { newGame, join, claim, playerAct, hostAct, lauf, view, gast, sofort } from './engine.js';
 const fail = m => { throw new Error('!' + m); };
 const AB = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const rand = n => [...crypto.getRandomValues(new Uint8Array(n))].map(x => AB[x % AB.length]).join('');
@@ -11,7 +10,6 @@ const MERK = ['start', 'next', 'force', 'zeit', 'weg', 'ende', 'stich', 'for'];
 export async function anfrage(m, db, ping) {
   const tok = String(m.tok || '').slice(0, 80), code = String(m.code || '').toUpperCase().slice(0, 8);
   const load = async () => await db.load(code) || fail('Dieses Spiel gibt es nicht mehr.');
-  // Kommt ein anderes Gerät dazwischen, wird mit dem neuen Stand wiederholt
   const change = async (fn, keep) => {
     for (let i = 0; i < 25; i++) {
       const row = await load(); let S = row.state; const vorher = keep ? structuredClone(S) : null, r = fn(S, row); let prev;
@@ -23,6 +21,8 @@ export async function anfrage(m, db, ping) {
   };
   if (m.a === 'view') { const { state: S, v } = await load(); return m.since === v ? { same: 1, v, now: Date.now() } : show(S, tok, !!m.board); }
   if (m.a === 'photo') { await load(); return { data: await db.photo(code, String(m.id)) || null }; }
+  if (m.a === 'photos') return { data: await db.photos(code, (Array.isArray(m.ids) ? m.ids : []).slice(0, 25).map(String)) };
+  if (m.a === 'sofort') { await change(S => sofort(S, Date.now())); return { ok: 1 }; }
   if (tok.length < 20) fail('Ungültiges Gerät.');
   if (m.a === 'create') { const c = rand(6), S = newGame(c, tok, m.used); await db.create(c, S); return show(S, tok); }
   if (m.a === 'join') return show(await change(S => { if (S.P.some(p => p.tok === tok)) return; if (m.back) claim(S, String(m.back), tok); else join(S, m, tok); }), tok);
@@ -31,7 +31,6 @@ export async function anfrage(m, db, ping) {
     if (m.do === 'close') { const { state } = await load(); own(state); await db.del(code); ping(code, state.v + 1, true); return { closed: 1 }; }
     if (m.do === 'undo') return show(await change((S, row) => {
       own(S); const prev = [...row.prev], o = prev.pop(); if (!o) fail('Es gibt keinen Schritt zum Zurücknehmen.');
-      // Anmeldungen, Fotos, Vorschläge und die Leitung bleiben auf dem neuesten Stand
       o.P.forEach(p => { const q = S.P.find(x => x.id === p.id); if (q) { p.tok = q.tok; p.ph = q.ph; p.phn = q.phn; p.ohne = q.ohne; p.en = q.en; } }); o.P = o.P.filter(p => S.P.some(q => q.id === p.id)); S.P.forEach(q => { if (!o.P.some(p => p.id === q.id)) o.P.push({ ...q, k: 0 }); });
       const da = new Set(o.P.map(p => p.id)); for (const k in o.st) if (!da.has(k) || !da.has(o.st[k])) delete o.st[k]; if (!da.has(o.ri)) o.ri = o.P[0]?.id || null;
       o.host = S.host; o.hostNeu = S.hostNeu; o.claims = S.claims; o.eig = S.eig; o.cfg = S.cfg; o.used = [...new Set([...o.used, ...S.used])]; if (o.tm) o.tm = Date.now() + o.cfg.zeit * 1000; return { state: o, prev };

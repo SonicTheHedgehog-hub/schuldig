@@ -1,5 +1,5 @@
 // Verarbeitet jede Anfrage. db ist die Datenbank (auf dem Server Supabase, im Test ein Speicher). Jedes Gerät weist sich mit einem geheimen Schlüssel (tok) aus.
-import { newGame, join, claim, playerAct, hostAct, lauf, view, gast } from './engine.js';
+import { newGame, join, claim, playerAct, hostAct, lauf, view, gast, sofort } from './engine.js';
 const fail = m => { throw new Error('!' + m); };
 const AB = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const rand = n => [...crypto.getRandomValues(new Uint8Array(n))].map(x => AB[x % AB.length]).join('');
@@ -23,6 +23,8 @@ export async function anfrage(m, db, ping) {
   };
   if (m.a === 'view') { const { state: S, v } = await load(); return m.since === v ? { same: 1, v, now: Date.now() } : show(S, tok, !!m.board); }
   if (m.a === 'photo') { await load(); return { data: await db.photo(code, String(m.id)) || null }; }
+  if (m.a === 'photos') return { data: await db.photos(code, (Array.isArray(m.ids) ? m.ids : []).slice(0, 25).map(String)) }; // alle Fotos in einem Rutsch
+  if (m.a === 'sofort') { await change(S => sofort(S, Date.now())); return { ok: 1 }; }
   if (tok.length < 20) fail('Ungültiges Gerät.');
   if (m.a === 'create') { const c = rand(6), S = newGame(c, tok, m.used); await db.create(c, S); return show(S, tok); }
   if (m.a === 'join') return show(await change(S => { if (S.P.some(p => p.tok === tok)) return; if (m.back) claim(S, String(m.back), tok); else join(S, m, tok); }), tok);

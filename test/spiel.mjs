@@ -15,10 +15,11 @@ await L.setInputFiles('#cam', { name: 'a.jpg', mimeType: 'image/jpeg', buffer: a
 const I = await neu(W, Hh, false); await I.goto(U + '?c=' + code + '&t=1'); await I.waitForSelector('.lob');
 const S = await neu(390, 844, true); await S.goto(U + '?c=' + code); await S.waitForSelector('#name'); await bild(S, 'beitritt'); await S.fill('#name', 'Maximiliane'); await S.setInputFiles('#cam', { name: 'a.jpg', mimeType: 'image/jpeg', buffer: await foto(2) }); await z(600); await klick(S, '[data-a=enter]'); await S.waitForSelector('text=Du bist dabei');
 await klick(L, '[data-v=leute]'); await L.fill('#oname', 'Oma Erna'); await klick(L, '[data-a=ohne]'); await z(300); for (let i = 3; i < N; i++) { await klick(L, '[data-v=bot]'); await z(120); } await z(700); await bild(L, 'leute'); await klick(L, '[data-a=dzu]'); await z(700);
-await bild(L, 'lobby'); await bild(I, 'ipad-lobby'); await passt(I, 'Lobby'); await klick(L, '[data-v=spiel]'); await z(200); await bild(L, 'spiel'); await klick(L, '[data-a=stufe][data-v="3"]'); await z(300); await klick(L, '[data-a=ziel][data-v="-1"]'); await z(200); if (N > 7) { await klick(L, '[data-a=ziel][data-v="-1"]'); await z(200); } await klick(L, '[data-a=dzu]');
+await bild(L, 'lobby'); await bild(I, 'ipad-lobby'); await passt(I, 'Lobby'); await klick(L, '[data-v=spiel]'); await z(200); await bild(L, 'spiel'); await klick(L, `[data-a=stufe][data-v="${process.env.STUFE || 3}"]`); await z(300); await klick(L, '[data-a=ziel][data-v="-1"]'); await z(200); if (N > 7) { await klick(L, '[data-a=ziel][data-v="-1"]'); await z(200); } await klick(L, '[data-a=dzu]');
 await klick(L, '[data-v=fragen]'); await z(200); await bild(L, 'fragen'); await klick(L, '[data-a=dzu]');
 await klick(S, '[data-v=eigen]'); await S.fill('#eig', 'wer hat heute den Kartoffelsalat versalzen'); await klick(S, '[data-a=eigen]'); await z(800); await klick(L, '[data-v=fragen]'); await z(200); await klick(L, '[data-a=eig][data-ok]'); await z(200); await klick(L, '[data-a=dzu]'); await L.waitForSelector('dialog:not([open])', { state: 'attached' });
 await klick(L, '[data-v=start]'); await L.waitForSelector('[data-a=vote]'); let rd = 0;
+let gs = 0;
 while (rd++ < 90) {
   await S.waitForSelector('[data-a=vote]'); await z(rd < 3 ? 800 : 100); const f = await L.locator('.frage').textContent(); if (await S.locator('[data-a=vote]').count() !== N - 1) err.push('falsche Auswahl');
   if (rd === 1) { await bild(S, 'abstimmen'); await bild(I, 'ipad-frage'); const v = await S.evaluate(() => document.documentElement.scrollHeight); console.log('Höhe Abstimmung am Handy', v, 'von 844'); await klick(S, '[data-a=sure]'); await z(100); await klick(S, '[data-a=weg]'); await z(900); if (await L.locator('.frage').textContent() === f) err.push('Überspringen wirkt nicht'); }
@@ -26,11 +27,13 @@ while (rd++ < 90) {
   if (rd === 2) { await S.reload(); await S.waitForSelector('[data-a=vote]'); } // Neuladen mitten im Spiel
   await S.locator('[data-a=vote]').first().dblclick(); await S.waitForSelector('text=versiegelt'); if (rd === 1) await bild(S, 'abgegeben');
   await klick(L, '[data-a=vote]'); await L.waitForSelector('.leiste [data-v=fuer]'); if (rd === 1) { await z(600); await bild(L, 'leiter-wartet'); } await klick(L, '.leiste [data-v=fuer]'); await z(100); if (rd === 1) await bild(L, 'fuer-oma'); await klick(L, 'dialog [data-a=fuer]');
-  await I.waitForSelector('text=Das Gericht zählt aus'); if (rd === 1) { await z(5000); await bild(I, 'ipad-zaehlen'); await I.reload(); }
-  await I.waitForSelector('.unten, .gross2', { timeout: 25000 }); await z(700);
+  await I.waitForSelector('text=Das Gericht zählt aus'); if (rd === 1) { await z(2500); await bild(I, 'ipad-zaehlen'); await I.reload(); }
+  let t0 = 0; if (rd === 2) { await z(900); t0 = Date.now(); await I.locator('#tafel').click({ position: { x: 300, y: 300 } }); }
+  await I.waitForSelector('.unten, .gross2', { timeout: 25000 }); if (t0) { const d = Date.now() - t0; console.log('Überspringen nach', d, 'ms'); if (d > 1500) err.push('Überspringen zu langsam'); } await z(700);
   const vs = await passt(I, 'Urteil'); if (vs < 12) err.push('Schrift klein ' + vs);
   if (await L.locator('.leiste [data-v=next]').count() === 0) { console.log('Gleichstand in Runde', rd); await bild(I, 'ipad-gleichstand'); for (const p of [L, S]) if (await p.locator('[data-a=stich]').count()) { await bild(p, 'gleichstand'); await klick(p, '[data-a=stich]'); break; } await L.waitForSelector('.leiste [data-v=next]', { timeout: 9000 }); await z(700); }
   if (rd < 3) { await bild(I, 'ipad-urteil'); await bild(L, 'leiter-urteil'); await bild(S, 'handy-urteil'); }
+  if (await S.locator('[data-a=gest]').count()) { gs++; if (gs < 3) await bild(S, 'gest-frage'); await S.locator('[data-a=gest]').nth(gs - 1 ? 2 : 0).click(); await z(700); if (gs < 3) { await bild(I, 'gest-ipad'); await passt(I, 'Geständnis'); await bild(S, 'gest-handy'); } }
   while (await S.locator('[data-a=raten]:not([disabled])').count()) { await S.locator('[data-a=raten]:not([disabled])').first().click(); await z(350); if (rd < 5) await bild(S, 'geraten'); }
   const ende = /Abspann/.test(await L.locator('.leiste [data-v=next]').textContent()); if (ende) { await z(500); await bild(I, 'ipad-sieg'); }
   if (rd === 2) { await klick(L, '[data-v=menu]'); await z(200); await bild(L, 'menue'); await klick(L, '[data-a=dzu]'); }

@@ -83,3 +83,7 @@ body.quiet{height:var(--hoehe);overflow:hidden;overscroll-behavior:none}
 .quiet #leiste{flex:none}.quiet .leiste{position:static}
 @media(min-width:760px){.quiet main:has(#mitte){padding-inline:max(24px,calc((100% - 920px)/2))}.quiet .raster{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}.quiet .leiste>span{flex-basis:560px}}
 #scene{bottom:auto;height:var(--hoehe)}
+
+/* Geständnis */
+.gk{display:grid;gap:8px}.gk button{min-height:54px;font-size:20px}.pan.gest{background:#4b2c1c}p.antwort{font:700 22px/1.2 Grenze,serif;padding:12px 14px;border-radius:6px;background:var(--wand)}p.antwort.ja{background:var(--ocker);color:var(--tinte)}
+.unten .antwort{font:700 1.7em/1.1 Grenze,serif;padding:.35em .7em;border-radius:6px;background:#101a21e6;color:var(--kalk);animation:knall .4s cubic-bezier(.2,1.5,.4,1)}.unten .antwort.ja{background:var(--ocker);color:var(--tinte)}

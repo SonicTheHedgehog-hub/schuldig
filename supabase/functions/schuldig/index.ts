@@ -4,7 +4,7 @@ import { antwort } from './dienst.js';
 
 const URL_ = Deno.env.get('SUPABASE_URL')!, KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const sb = createClient(URL_, KEY, { auth: { persistSession: false } });
-const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
+const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Max-Age': '86400' };
 const ok = ({ data, error }: any) => { if (error) throw error; return data; };
 const G = () => sb.from('schuldig_games'), F = () => sb.from('schuldig_photos');
 const db = {
@@ -13,6 +13,7 @@ const db = {
   save: async (c: string, S: any, v: number, prev?: any) => !!ok(await G().update({ state: S, v: S.v, updated_at: new Date().toISOString(), ...(prev ? { prev } : {}) }).eq('code', c).eq('v', v).select('v')).length,
   del: async (c: string) => ok(await G().delete().eq('code', c)),
   photo: async (c: string, id: string) => ok(await F().select('data').eq('code', c).eq('pid', id).maybeSingle())?.data,
+  photos: async (c: string, ids: string[]) => Object.fromEntries(ok(await F().select('pid,data').eq('code', c).in('pid', ids)).map((x: any) => [x.pid, x.data])),
   setPhoto: async (c: string, pid: string, data: string | null) => ok(data ? await F().upsert({ code: c, pid, data }) : await F().delete().eq('code', c).eq('pid', pid)),
 };
 function ping(code: string, v: number, closed = false) {
