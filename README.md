@@ -22,7 +22,7 @@ Partyspiel für 3 bis 20 Personen im selben Raum. Jemand liest eine Frage vor, a
 | `supabase/` | Serverfunktion `schuldig` und Tabellen |
 | `test/` | Rechentest, Probeserver, Browser-Test |
 
-`engine.js`, `fragen.js`, `texte.js` und `dienst.js` laufen auch auf dem Server. Nach einer Änderung nach `supabase/functions/schuldig/` kopieren und die Function neu einspielen. Bei jeder Veröffentlichung `?v=N` in `index.html` erhöhen.
+`engine.js`, `fragen.js`, `texte.js` und `dienst.js` laufen auch auf dem Server. Nach einer Änderung `node supabase/packen.mjs` ausführen und die Function neu einspielen. Bei jeder Veröffentlichung `?v=N` in `index.html` erhöhen.
 
 ## Datenschutz
 
